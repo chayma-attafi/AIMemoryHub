@@ -1,6 +1,7 @@
 import { FICHES_AGENTS } from './fiches/agents';
 import { FICHES_BASES } from './fiches/bases';
 import { FICHES_LLM } from './fiches/llm';
+import { withKinds } from './kinds';
 import type { Concept } from './types';
 
 /**
@@ -8,7 +9,7 @@ import type { Concept } from './types';
  * TL;DR → intuition → technique → code → pièges → questions d'entretien → ressources.
  * Pour ajouter une fiche : copier une entrée et utiliser le même slug que dans modules.ts.
  */
-export const CONCEPTS: Concept[] = [
+export const CONCEPTS: Concept[] = withKinds([
   {
     slug: 'biais-variance',
     title: 'Compromis biais-variance',
@@ -281,6 +282,6 @@ while True:
   ...FICHES_BASES,
   ...FICHES_LLM,
   ...FICHES_AGENTS,
-];
+]);
 
 export const conceptBySlug = (slug: string) => CONCEPTS.find((c) => c.slug === slug);

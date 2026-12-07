@@ -100,7 +100,7 @@ export function ConceptPage() {
               {fiche.kinds && (
                 <section className="card">
                   <h2>{fiche.kinds.title}</h2>
-                  <KindsMap root={fiche.title} kinds={fiche.kinds} level={level} />
+                  <KindsMap key={fiche.slug} root={fiche.title} kinds={fiche.kinds} level={level} slug={fiche.slug} />
                 </section>
               )}
 

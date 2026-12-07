@@ -6,15 +6,17 @@ import { moduleById } from '../data/modules';
 import type { ConceptRef, Level } from '../data/types';
 import { ConceptPopup } from '../components/ConceptPopup';
 import { ChapterDiagram } from '../components/Diagrams';
+import { Essentials } from '../components/Essentials';
 import { MemoChain } from '../components/MemoChain';
+import { ESSENTIALS } from '../data/essentials';
 import { LevelPicker, LevelTag, ResourceRow } from '../components/ui';
 import { conceptLevel, fitsLevel, LEVEL_INFO, LEVELS, levelRank } from '../lib/levels';
 import { useProgress } from '../lib/progress';
-import { ALL_CARDS, allResources, type Card } from '../lib/selectors';
-import { InterviewQuiz } from '../components/InterviewQuiz';
+import { allResources } from '../lib/selectors';
+import { SkillQuiz } from '../components/SkillQuiz';
+import type { QuizScope } from '../lib/quiz';
 
-const QUIZ_SIZE = 6;
-const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
+const QUIZ_SIZE = 8;
 
 export function ChapterPage() {
   const { id = '' } = useParams();
@@ -23,7 +25,7 @@ export function ChapterPage() {
   const mod = moduleById(id);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const close = useCallback(() => setOpenSlug(null), []);
-  const [quiz, setQuiz] = useState<{ title: string; cards: Card[]; tips?: string[] } | null>(null);
+  const [quiz, setQuiz] = useState<{ title: string; scope: QuizScope } | null>(null);
   const closeQuiz = useCallback(() => setQuiz(null), []);
 
   if (!ch || !mod) {
@@ -49,15 +51,11 @@ export function ChapterPage() {
     .sort((a, b) => Math.abs(levelRank(a.level) - levelRank(level)) - Math.abs(levelRank(b.level) - levelRank(level)))
     .slice(0, 5);
 
-  // Questions d'entretien du chapitre, à ton niveau.
-  const chapterCards = ALL_CARDS.filter((c) => c.module === id && fitsLevel(c.level, level));
-  const startChapterQuiz = () =>
-    setQuiz({ title: mod.name, cards: shuffle(chapterCards).slice(0, QUIZ_SIZE), tips: content.interview });
+  // Quiz à choix multiples : tout le chapitre à ton niveau, ou un seul concept.
+  const startChapterQuiz = () => setQuiz({ title: mod.name, scope: { module: id, level, size: QUIZ_SIZE } });
   const startConceptQuiz = (slug: string) => {
-    const all = ALL_CARDS.filter((c) => c.concept === slug);
-    const mineOnly = all.filter((c) => fitsLevel(c.level, level));
     setOpenSlug(null);
-    setQuiz({ title: all[0]?.conceptTitle ?? slug, cards: mineOnly.length ? mineOnly : all });
+    setQuiz({ title: mod.concepts.find((c) => c.slug === slug)?.title ?? slug, scope: { concept: slug, level, size: 6 } });
   };
 
   return (
@@ -108,22 +106,31 @@ export function ChapterPage() {
       )}
 
       <div className="chapter-body">
-        <section className="memo-card">
-          <h2 className="section-title">La chaîne à retenir</h2>
-          <MemoChain id={id} onOpen={setOpenSlug} />
-        </section>
+        {ESSENTIALS[id] ? (
+          <section>
+            <h2 className="section-title">L'essentiel à savoir par cœur</h2>
+            <Essentials id={id} level={level} onOpen={setOpenSlug} />
+          </section>
+        ) : (
+          <>
+            <section className="memo-card">
+              <h2 className="section-title">La chaîne à retenir</h2>
+              <MemoChain id={id} onOpen={setOpenSlug} />
+            </section>
 
-        <section>
-          <h2 className="section-title">4 idées-clés</h2>
-          <div className="idea-pills">
-            {content.keyIdeas.map((k, n) => (
-              <span key={k.t} className="idea-pill" title={k.d}>
-                <b>{n + 1}</b>
-                {k.t}
-              </span>
-            ))}
-          </div>
-        </section>
+            <section>
+              <h2 className="section-title">4 idées-clés</h2>
+              <div className="idea-pills">
+                {content.keyIdeas.map((k, n) => (
+                  <span key={k.t} className="idea-pill" title={k.d}>
+                    <b>{n + 1}</b>
+                    {k.t}
+                  </span>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
 
         <section>
           <h2 className="section-title">
@@ -164,16 +171,15 @@ export function ChapterPage() {
           <section className="quiz-cta">
             <div className="quiz-cta-main">
               <span className="quiz-cta-icon" aria-hidden="true">
-                🎤
+                🎯
               </span>
               <div className="grow">
-                <h2>Simulation d'entretien</h2>
+                <h2>Tester vos compétences</h2>
                 <p className="muted">
-                  {Math.min(QUIZ_SIZE, chapterCards.length)} questions tirées au hasard, à ton niveau. Tu écris ta réponse, elle est
-                  évaluée et comparée à la réponse modèle.
+                  Quiz de {QUIZ_SIZE} questions à 4 choix, à ton niveau : définitions, images, techniques et questions d'entretien.
                 </p>
               </div>
-              <button className="btn btn-chapter" onClick={startChapterQuiz} disabled={!chapterCards.length}>
+              <button className="btn btn-chapter" onClick={startChapterQuiz}>
                 Commencer →
               </button>
             </div>
@@ -213,7 +219,7 @@ export function ChapterPage() {
         </nav>
       </div>
       {openSlug && <ConceptPopup slug={openSlug} onClose={close} onOpen={setOpenSlug} onQuiz={startConceptQuiz} />}
-      {quiz && <InterviewQuiz key={quiz.title} title={quiz.title} cards={quiz.cards} tips={quiz.tips} onClose={closeQuiz} />}
+      {quiz && <SkillQuiz key={quiz.title} title={quiz.title} scope={quiz.scope} onClose={closeQuiz} />}
     </div>
   );
 }

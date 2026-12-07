@@ -183,7 +183,7 @@ export function ConceptPopup({
             )}
             {onQuiz && cards.length > 0 && (
               <button className="btn" onClick={() => onQuiz(slug)}>
-                🎤 Quiz écrit
+                🎯 Quiz
               </button>
             )}
             <Link to={`/concept/${slug}`} className="btn btn-chapter">

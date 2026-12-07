@@ -1,0 +1,10 @@
+{
+  // Déploiement sur Cloudflare Workers : site statique (le dossier dist produit par « npm run build »).
+  "name": "aimemoryhub",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // L'app utilise des URL comme /concept/rag : toute page inconnue renvoie index.html (React Router s'en charge).
+    "not_found_handling": "single-page-application"
+  }
+}

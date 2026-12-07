@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Concept, Level } from '../data/types';
 import { fitsLevel, LEVELS } from '../lib/levels';
+import { KindDemo } from './KindDemo';
 import { LevelTag } from './ui';
 
 type Kinds = NonNullable<Concept['kinds']>;
@@ -10,8 +11,9 @@ type Kinds = NonNullable<Concept['kinds']>;
  * les techniques enfilées comme des perles. Seuls les noms sont visibles ;
  * l'explication s'ouvre au clic.
  */
-export function KindsMap({ root, kinds, level }: { root: string; kinds: Kinds; level: Level }) {
-  const [sel, setSel] = useState<string | null>(null);
+export function KindsMap({ root, kinds, level, slug }: { root: string; kinds: Kinds; level: Level; slug?: string }) {
+  // Le premier type est ouvert d'office : l'explication est visible sans chercher.
+  const [sel, setSel] = useState<string | null>(kinds.items[0]?.name ?? null);
   const branches = LEVELS.map((l) => ({ level: l, items: kinds.items.filter((k) => (k.level ?? 'Débutant') === l) })).filter((b) => b.items.length);
   const picked = kinds.items.find((k) => k.name === sel);
   let n = 0;
@@ -68,6 +70,7 @@ export function KindsMap({ root, kinds, level }: { root: string; kinds: Kinds; l
               </div>
               <p>{picked.what}</p>
               {picked.example && <pre className="kind-ex">{picked.example}</pre>}
+              {slug && <KindDemo slug={slug} kind={picked.name} />}
             </div>
             <button className="kmap-x" onClick={() => setSel(null)} aria-label="Fermer l'explication">
               ×
