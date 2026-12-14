@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useProgress } from '../lib/progress';
 import { ALL_CARDS } from '../lib/selectors';
 import { isDue } from '../lib/srs';
+import { LANG, setLang, tr } from '../lib/lang';
 
 export function Layout() {
   const { state } = useProgress();
@@ -9,17 +10,16 @@ export function Layout() {
 
   const links = [
     { to: '/', label: 'Explorer', end: true },
-    { to: '/entretien', label: 'Réviser', badge: due },
-    { to: '/bibliotheque', label: 'Bibliothèque' },
-    { to: '/certifications', label: 'Certifications Claude' },
+    { to: '/entretien', label: tr('Réviser', 'Review'), badge: due },
+    { to: '/bibliotheque', label: tr('Bibliothèque', 'Library') },
   ];
 
   return (
     <div className="shell">
-      <nav className="sidebar" aria-label="Navigation principale">
+      <nav className="sidebar sidebar-light" aria-label={tr('Navigation principale', 'Main navigation')}>
         <NavLink to="/" className="brand">
           <span className="brand-logo" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
               <circle cx="5" cy="12" r="2.5" />
               <circle cx="19" cy="5" r="2.5" />
               <circle cx="19" cy="19" r="2.5" />
@@ -39,13 +39,21 @@ export function Layout() {
         </div>
 
         <div className="streak">
-          <div className="muted-dark">Série de révision</div>
+          <div className="streak-label">{tr('Série de révision', 'Review streak')}</div>
           <div className="streak-count">
-            {state.streak.count} jour{state.streak.count > 1 ? 's' : ''}
+            {state.streak.count} {tr('jour', 'day')}{(LANG === 'fr' ? state.streak.count > 1 : state.streak.count !== 1) ? 's' : ''}
           </div>
           <NavLink to="/donnees" className="streak-link">
-            Sauvegarder mes données
+            {tr('Sauvegarder mes données', 'Back up my data')}
           </NavLink>
+        </div>
+
+        <div className="lang-switch" role="group" aria-label={tr('Langue', 'Language')}>
+          {(['en', 'fr'] as const).map((l) => (
+            <button key={l} className={LANG === l ? 'on' : ''} aria-pressed={LANG === l} onClick={() => LANG !== l && setLang(l)}>
+              {l === 'en' ? 'English' : 'Français'}
+            </button>
+          ))}
         </div>
       </nav>
       <main className="content">

@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { ESSENTIALS } from '../data/essentials';
 import type { Level } from '../data/types';
+import { tr } from '../lib/lang';
 
 /**
  * L'essentiel d'un chapitre, une notion à la fois : un grand schéma, une idée
@@ -16,7 +17,7 @@ export function Essentials({ id, level, onOpen }: { id: string; level: Level; on
 
   return (
     <div className="ess">
-      <ol className="ess-steps" aria-label="Les notions">
+      <ol className="ess-steps" aria-label={tr('Les notions', 'The notions')}>
         {items.map((x, n) => (
           <li key={x.title}>
             <button className={n === k ? 'on' : n < k ? 'done' : ''} aria-current={n === k ? 'step' : undefined} onClick={() => setI(n)}>
@@ -40,19 +41,19 @@ export function Essentials({ id, level, onOpen }: { id: string; level: Level; on
           {e.plain ? <p className="ess-plain">{e.plain}</p> : <code className="ess-formula">{e.formula}</code>}
           {e.term && (
             <span className="ess-term">
-              En entretien, on dit : <b>{e.term}</b>
+              {tr('En entretien, on dit :', 'In an interview, say:')} <b>{e.term}</b>
             </span>
           )}
           <details className="ess-details">
-            <summary>{e.plain ? 'Pour plus tard : la formule et le piège' : 'Exemple et piège'}</summary>
+            <summary>{e.plain ? tr('Pour plus tard : la formule et le piège', 'For later: the formula and the trap') : tr('Exemple et piège', 'Example and trap')}</summary>
             {e.plain && <code className="ess-formula">{e.formula}</code>}
             <p className="ess-meaning">{e.meaning}</p>
             <pre className="ess-example">{e.example}</pre>
             <p className="ess-trap">
-              <b>Piège</b> {e.trap}
+              <b>{tr('Piège', 'Trap')}</b> {e.trap}
             </p>
             <button className="ess-more" onClick={() => onOpen(e.slug)}>
-              Voir le concept →
+              {tr('Voir le concept →', 'See the concept →')}
             </button>
           </details>
         </div>
@@ -60,10 +61,10 @@ export function Essentials({ id, level, onOpen }: { id: string; level: Level; on
 
       <div className="ess-nav">
         <button className="btn" onClick={() => setI(k - 1)} disabled={k === 0}>
-          ← Précédent
+          {tr('← Précédent', '← Previous')}
         </button>
         <button className="btn btn-chapter" onClick={() => setI(k + 1)} disabled={k === items.length - 1}>
-          Suivant →
+          {tr('Suivant →', 'Next →')}
         </button>
       </div>
     </div>
@@ -131,8 +132,8 @@ const VIZ: Record<string, () => ReactElement> = {
       <polyline points={curve(bell, 12, 188, 2)} className="v-line" />
       <line x1="12" y1="86" x2="188" y2="86" className="v-axis" />
       <line x1="100" y1="18" x2="100" y2="86" className="v-dash" />
-      <text x="100" y="98" className="v-s v-mid">la moyenne</text>
-      <text x="100" y="66" className="v-s v-mid v-strong">la plupart</text>
+      <text x="100" y="98" className="v-s v-mid">{tr('la moyenne', 'the average')}</text>
+      <text x="100" y="66" className="v-s v-mid v-strong">{tr('la plupart', 'most')}</text>
       <text x="26" y="78" className="v-s v-mid">rare</text>
       <text x="174" y="78" className="v-s v-mid">rare</text>
     </g>
@@ -143,9 +144,9 @@ const VIZ: Record<string, () => ReactElement> = {
         <rect key={i} x={12 + i * 16} y="26" width="12" height="28" rx="3" className={i === 0 ? 'v-ok-f' : 'v-bad-f'} />
       ))}
       <text x="18" y="70" className="v-s v-mid">1</text>
-      <text x="18" y="82" className="v-s v-mid">malade</text>
-      <text x="112" y="70" className="v-s v-mid">≈ 10 faux positifs</text>
-      <text x="100" y="97" className="v-c v-sm">1 / 11 ≈ 9 %</text>
+      <text x="18" y="82" className="v-s v-mid">{tr('malade', 'sick')}</text>
+      <text x="112" y="70" className="v-s v-mid">{tr('≈ 10 faux positifs', '≈ 10 false positives')}</text>
+      <text x="100" y="97" className="v-c v-sm">{tr('1 / 11 ≈ 9 %', '1 / 11 ≈ 9%')}</text>
     </g>
   ),
   logloss: () => (
@@ -153,10 +154,10 @@ const VIZ: Record<string, () => ReactElement> = {
       <line x1="10" y1="86" x2="190" y2="86" className="v-axis" />
       <polyline points={curve(nlog, 14, 190, 2)} className="v-line" />
       <circle cx={10 + 0.1 * 180} cy={nlog(10 + 0.1 * 180)} r="4" className="v-bad-f" />
-      <text x="34" y="48" className="v-s">p = 0,1 → 2,30</text>
+      <text x="34" y="48" className="v-s">{tr('p = 0,1 → 2,30', 'p = 0.1 → 2.30')}</text>
       <circle cx={10 + 0.9 * 180} cy={nlog(10 + 0.9 * 180)} r="4" className="v-ok-f" />
-      <text x="128" y="74" className="v-s">p = 0,9 → 0,11</text>
-      <text x="100" y="98" className="v-s v-mid">p(bonne classe) →</text>
+      <text x="128" y="74" className="v-s">{tr('p = 0,9 → 0,11', 'p = 0.9 → 0.11')}</text>
+      <text x="100" y="98" className="v-s v-mid">{tr('p(bonne classe) →', 'p(correct class) →')}</text>
     </g>
   ),
   gradient: () => (
@@ -210,8 +211,8 @@ const VIZ: Record<string, () => ReactElement> = {
         {bad.map((x) => (
           <circle key={x} cx={x} cy={valley(x)} r="3" className="v-bad-f" />
         ))}
-        <text x="14" y="98" className="v-s v-okt">bon pas ✓</text>
-        <text x="190" y="98" className="v-s v-badt v-end">pas trop grand ✗</text>
+        <text x="14" y="98" className="v-s v-okt">{tr('bon pas ✓', 'good step ✓')}</text>
+        <text x="190" y="98" className="v-s v-badt v-end">{tr('pas trop grand ✗', 'step too big ✗')}</text>
       </g>
     );
   },
@@ -231,9 +232,9 @@ const VIZ: Record<string, () => ReactElement> = {
         </g>
       ))}
       <rect x="150" y="10" width="9" height="9" className="v-box v-acc" />
-      <text x="163" y="18" className="v-s">P vraie</text>
+      <text x="163" y="18" className="v-s">{tr('P vraie', 'true P')}</text>
       <rect x="150" y="24" width="9" height="9" className="v-bad-f" />
-      <text x="163" y="32" className="v-s">Q modèle</text>
+      <text x="163" y="32" className="v-s">{tr('Q modèle', 'model Q')}</text>
     </g>
   ),
   hessian: () => (
@@ -268,14 +269,14 @@ const VIZ: Record<string, () => ReactElement> = {
     <g className="ink">
       <line x1="16" y1="80" x2="80" y2="20" className="v-ok" markerEnd="url(#ess-arrow)" />
       <line x1="16" y1="80" x2="92" y2="32" className="v-ok" markerEnd="url(#ess-arrow)" />
-      <text x="70" y="14" className="v-s">chat</text>
-      <text x="94" y="40" className="v-s">chien</text>
-      <text x="50" y="97" className="v-s v-mid v-okt">se ressemblent</text>
+      <text x="70" y="14" className="v-s">{tr('chat', 'cat')}</text>
+      <text x="94" y="40" className="v-s">{tr('chien', 'dog')}</text>
+      <text x="50" y="97" className="v-s v-mid v-okt">{tr('se ressemblent', 'similar')}</text>
       <line x1="120" y1="80" x2="150" y2="16" className="v-line" markerEnd="url(#ess-arrow)" />
       <line x1="120" y1="80" x2="190" y2="80" className="v-a" markerEnd="url(#ess-arrow)" />
-      <text x="154" y="18" className="v-s">chat</text>
-      <text x="178" y="72" className="v-s v-end">voiture</text>
-      <text x="155" y="97" className="v-s v-mid v-badt">sans rapport</text>
+      <text x="154" y="18" className="v-s">{tr('chat', 'cat')}</text>
+      <text x="178" y="72" className="v-s v-end">{tr('voiture', 'car')}</text>
+      <text x="155" y="97" className="v-s v-mid v-badt">{tr('sans rapport', 'unrelated')}</text>
     </g>
   ),
   layer: () => {
@@ -290,9 +291,9 @@ const VIZ: Record<string, () => ReactElement> = {
         {outs.map((y) => (
           <circle key={y} cx="148" cy={y} r="9" className="v-box v-ok" />
         ))}
-        <text x="52" y="96" className="v-s v-mid">entrée</text>
-        <text x="148" y="80" className="v-s v-mid">sortie</text>
-        <text x="100" y="9" className="v-s v-mid">les réglages</text>
+        <text x="52" y="96" className="v-s v-mid">{tr('entrée', 'input')}</text>
+        <text x="148" y="80" className="v-s v-mid">{tr('sortie', 'output')}</text>
+        <text x="100" y="9" className="v-s v-mid">{tr('les réglages', 'the knobs')}</text>
       </g>
     );
   },
@@ -304,18 +305,18 @@ const VIZ: Record<string, () => ReactElement> = {
         <circle cx="80" cy={hill(80)} r="5" className="v-dot" />
         <line x1="84" y1={hill(80) - 6} x2="104" y2={hill(104) - 8} className="v-a" markerEnd="url(#ess-arrow)" />
         <line x1="74" y1={hill(80) + 2} x2="52" y2={hill(52) - 2} className="v-ok" markerEnd="url(#ess-arrow)" />
-        <text x="112" y={hill(104) - 10} className="v-s v-badt">ça monte</text>
-        <text x="14" y="97" className="v-s v-okt">on descend</text>
+        <text x="112" y={hill(104) - 10} className="v-s v-badt">{tr('ça monte', 'uphill')}</text>
+        <text x="14" y="97" className="v-s v-okt">{tr('on descend', 'downhill')}</text>
       </g>
     );
   },
   fast: () => (
     <g className="ink">
-      <text x="10" y="18" className="v-s">boucle : un par un</text>
+      <text x="10" y="18" className="v-s">{tr('boucle : un par un', 'loop: one by one')}</text>
       {Array.from({ length: 8 }, (_, i) => (
         <rect key={i} x={10 + i * 22} y="24" width="18" height="18" rx="3" className={i === 0 ? 'v-bad-f' : 'v-box'} />
       ))}
-      <text x="10" y="64" className="v-s">NumPy : tout d'un coup</text>
+      <text x="10" y="64" className="v-s">{tr("NumPy : tout d'un coup", 'NumPy: all at once')}</text>
       {Array.from({ length: 8 }, (_, i) => (
         <rect key={i} x={10 + i * 22} y="70" width="18" height="18" rx="3" className="v-ok-f" />
       ))}

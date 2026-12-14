@@ -3,18 +3,26 @@ import { FICHES_BASES } from './fiches/bases';
 import { FICHES_LLM } from './fiches/llm';
 import { withKinds } from './kinds';
 import type { Concept } from './types';
+import { LANG } from '../lib/lang';
+import { applyText, type ConceptText } from './en/conceptText';
+import { ORIGINALS_EN } from './en/originals';
+import { BASES_EN_1 } from './en/bases1';
+import { BASES_EN_2 } from './en/bases2';
+import { LLM_EN_1 } from './en/llm1';
+import { LLM_EN_2 } from './en/llm2';
+import { AGENTS_EN } from './en/agents';
 
 /**
  * Fiches concepts complètes. Toutes suivent le même format :
  * TL;DR → intuition → technique → code → pièges → questions d'entretien → ressources.
  * Pour ajouter une fiche : copier une entrée et utiliser le même slug que dans modules.ts.
  */
-export const CONCEPTS: Concept[] = withKinds([
+const CONCEPTS_FR: Concept[] = [
   {
     slug: 'biais-variance',
     title: 'Compromis biais-variance',
     module: 'ml',
-    level: 'Débutant',
+    level: 'Beginner',
     tldr: "L'erreur d'un modèle sur de nouvelles données vient de trois sources : le biais (modèle trop simple, il rate la vraie tendance), la variance (modèle trop sensible aux données d'entraînement) et le bruit irréductible. Réduire l'un fait souvent monter l'autre.",
     intuition: "Imagine des tirs sur une cible. Biais élevé : tous les tirs sont groupés, mais loin du centre. Variance élevée : les tirs sont centrés en moyenne, mais très dispersés. Un bon modèle est à la fois groupé et centré.",
     technical: "Pour la perte quadratique, l'erreur attendue se décompose exactement. Un modèle trop simple sous-apprend (underfitting) : erreur élevée en entraînement ET en test. Un modèle trop complexe sur-apprend (overfitting) : erreur faible en entraînement, élevée en test. On diagnostique avec les courbes d'apprentissage et on agit avec la complexité du modèle, la régularisation, plus de données ou l'ensemble de modèles (bagging réduit la variance, boosting réduit le biais).",
@@ -49,7 +57,7 @@ for degree in [1, 4, 15]:          # trop simple, équilibré, trop complexe
     slug: 'backpropagation',
     title: 'Backpropagation',
     module: 'dl',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "La backpropagation calcule efficacement le gradient de la perte par rapport à chaque poids du réseau, en appliquant la règle de la chaîne de la sortie vers l'entrée. Ces gradients servent ensuite à mettre à jour les poids par descente de gradient.",
     intuition: "Quand le résultat final est faux, chaque couche reçoit « sa part de responsabilité » dans l'erreur, transmise de la dernière couche vers la première. Chaque poids est ensuite corrigé proportionnellement à sa contribution à l'erreur.",
     technical: "Passe avant (forward) : on calcule les sorties couche par couche et on garde les activations intermédiaires. Passe arrière (backward) : on part de ∂L/∂sortie et on remonte avec la règle de la chaîne ; chaque opération n'a besoin que de sa dérivée locale. Le coût est du même ordre que la passe avant (environ 2 fois). C'est un cas particulier de la différentiation automatique en mode inverse, implémentée par PyTorch (autograd) ou JAX.",
@@ -79,7 +87,7 @@ optimizer.step()               # mise à jour : w ← w − lr · grad`,
     slug: 'self-attention',
     title: 'Self-Attention',
     module: 'transformers',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "Chaque token « regarde » tous les autres tokens de la séquence et construit sa nouvelle représentation comme une moyenne pondérée de leurs valeurs. Les poids viennent de la similarité entre sa query et les keys des autres tokens.",
     intuition: "Dans « Le chat n'a pas mangé car il était malade », le mot « il » doit savoir qu'il désigne « chat ». L'attention lui permet de donner un poids élevé à « chat » et faible aux autres mots, en une seule étape, quelle que soit la distance.",
     technical: "Q, K et V sont trois projections linéaires des embeddings d'entrée. Les scores QKᵀ mesurent la compatibilité entre chaque paire de tokens. On les divise par √dₖ pour éviter que la softmax sature, on applique la softmax ligne par ligne, puis on pondère V. Dans un décodeur (GPT), un masque causal empêche chaque token de voir les tokens futurs.",
@@ -113,7 +121,7 @@ optimizer.step()               # mise à jour : w ← w − lr · grad`,
     slug: 'lora',
     title: 'LoRA et QLoRA',
     module: 'llm',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "LoRA adapte un grand modèle en gelant ses poids et en n'entraînant que deux petites matrices de faible rang ajoutées à certaines couches. On entraîne souvent moins de 1 % des paramètres, avec une qualité proche d'un fine-tuning complet.",
     intuition: "Plutôt que de réécrire tout un livre pour l'adapter, on ajoute des post-it dans les marges. Le livre (le modèle de base) ne change pas, et on peut changer de jeu de post-it (d'adaptateur) selon la tâche.",
     technical: "Pour une matrice de poids W (d×k), on apprend ΔW = B·A avec B (d×r) et A (r×k), où r ≪ min(d, k) (souvent 8 à 64). B est initialisée à zéro, donc le modèle part exactement du modèle de base. La mise à jour est mise à l'échelle par α/r. Après entraînement, on peut fusionner W + BA : aucun surcoût à l'inférence. QLoRA charge le modèle de base quantifié en 4 bits et entraîne les adaptateurs LoRA par-dessus, ce qui permet de fine-tuner de gros modèles sur un seul GPU.",
@@ -148,7 +156,7 @@ model.print_trainable_parameters()       # ~0,1 % des paramètres`,
     slug: 'rag',
     title: 'Pipeline RAG',
     module: 'rag',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "Le RAG (Retrieval-Augmented Generation) cherche les passages pertinents dans une base de documents et les ajoute au prompt, pour que le modèle réponde à partir de sources à jour et citables plutôt que de sa seule mémoire.",
     intuition: "C'est un examen à livre ouvert : au lieu de tout mémoriser, le modèle consulte les bonnes pages avant de répondre. La qualité de la réponse dépend surtout de la qualité des pages retrouvées.",
     technical: "Indexation (hors ligne) : découper les documents en chunks, calculer un embedding par chunk, les stocker dans une base vectorielle avec leurs métadonnées. Requête (en ligne) : calculer l'embedding de la question, récupérer les top-k chunks les plus proches (souvent en recherche hybride avec BM25), les reranker, puis les insérer dans le prompt avec la consigne de répondre uniquement à partir de ces sources et de les citer.",
@@ -184,7 +192,7 @@ prompt = f"Réponds uniquement à partir de ces documents :\\n{context}\\n\\nQue
     slug: 'boucle-agentique',
     title: 'Boucle agentique et ReAct',
     module: 'agentic',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "Un agent est un LLM qui, en boucle, décide d'une action (appeler un outil), observe le résultat, puis décide de la suite, jusqu'à ce que la tâche soit finie. ReAct est le pattern qui alterne raisonnement (Thought) et action (Action → Observation).",
     intuition: "Comme une personne qui cherche une info : elle réfléchit, tape une recherche, lit le résultat, ajuste sa recherche, et s'arrête quand elle a la réponse. Le modèle ne connaît pas le chemin à l'avance : il le découvre au fil des observations.",
     technical: "Le LLM reçoit la tâche et la liste des outils (nom, description, schéma JSON des paramètres). À chaque tour, il répond soit par du texte final, soit par un appel d'outil. Le code (le harness) exécute l'outil et renvoie le résultat dans la conversation. Anthropic distingue les workflows (chemins prédéfinis par le code : prompt chaining, routing, parallélisation, orchestrator-workers, evaluator-optimizer) des agents (le modèle dirige lui-même son processus). Règle : commencer par la solution la plus simple, n'ajouter de l'autonomie que si elle apporte un gain mesurable.",
@@ -216,7 +224,7 @@ prompt = f"Réponds uniquement à partir de ces documents :\\n{context}\\n\\nQue
     slug: 'agent-harness',
     title: "Qu'est-ce qu'un harness ?",
     module: 'harness',
-    level: 'Intermédiaire',
+    level: 'Intermediate',
     tldr: "Le harness est tout le code autour du modèle qui le transforme en agent : la boucle d'appels, l'exécution des outils, la gestion du contexte, les permissions, l'état et les hooks. Le modèle décide ; le harness exécute, contrôle et mémorise. Claude Code et le Claude Agent SDK sont des harness.",
     intuition: "Le modèle est le moteur, le harness est la voiture : direction, freins, tableau de bord, réservoir. Un même moteur donne des résultats très différents selon la voiture dans laquelle on le monte.",
     technical: "Briques d'un harness : (1) la boucle agentique (appel modèle → tool_use → exécution → tool_result) ; (2) le catalogue d'outils et leurs schémas ; (3) la gestion du contexte : system prompt, fichiers d'instructions (CLAUDE.md), compaction quand la fenêtre se remplit, chargement progressif (skills) ; (4) les permissions et le sandboxing ; (5) les hooks, du code exécuté avant ou après certains événements (ex. bloquer une commande, lancer les tests) ; (6) les subagents avec leur propre contexte ; (7) l'état et la reprise de session. À ne pas confondre avec un harness d'évaluation (ex. lm-evaluation-harness), qui fait tourner des benchmarks.",
@@ -262,7 +270,7 @@ while True:
     slug: 'context-engineering',
     title: 'Context engineering et compaction',
     module: 'harness',
-    level: 'Avancé',
+    level: 'Advanced',
     tldr: "Le context engineering consiste à choisir, à chaque étape, le plus petit ensemble d'informations à fort signal à mettre dans la fenêtre du modèle. Le contexte est une ressource limitée : plus il est long et bruité, moins le modèle l'exploite bien.",
     intuition: "Un bureau trop encombré ralentit tout le monde. Il vaut mieux poser sur le bureau uniquement les dossiers utiles pour la tâche en cours, et ranger le reste dans des tiroirs qu'on ouvre au besoin.",
     technical: "Leviers : un system prompt clair au bon niveau d'abstraction ; des outils peu nombreux et sans recouvrement ; quelques exemples bien choisis plutôt qu'une liste de règles ; la récupération « juste à temps » (le modèle lit un fichier quand il en a besoin, plutôt que tout charger) ; la compaction (résumer l'historique en gardant décisions, bugs ouverts et détails importants) ; la mémoire externe (notes, fichiers de progression) ; les subagents qui travaillent dans un contexte propre et ne renvoient qu'une synthèse.",
@@ -282,6 +290,10 @@ while True:
   ...FICHES_BASES,
   ...FICHES_LLM,
   ...FICHES_AGENTS,
-]);
+];
+
+const EN: Record<string, ConceptText> = { ...ORIGINALS_EN, ...BASES_EN_1, ...BASES_EN_2, ...LLM_EN_1, ...LLM_EN_2, ...AGENTS_EN };
+
+export const CONCEPTS: Concept[] = withKinds(LANG === 'fr' ? CONCEPTS_FR : CONCEPTS_FR.map((c) => applyText(c, EN[c.slug])));
 
 export const conceptBySlug = (slug: string) => CONCEPTS.find((c) => c.slug === slug);

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Level, Resource } from '../data/types';
 import { LEVEL_INFO, LEVELS } from '../lib/levels';
 import { STATUS_LABEL, type ConceptStatus } from '../lib/progress';
+import { levelName, term } from '../lib/lang';
 
 export function StatusPill({ status }: { status: ConceptStatus }) {
   return <span className={`pill pill-${status}`}>{STATUS_LABEL[status]}</span>;
@@ -18,7 +19,7 @@ export function LevelPicker({ value, onChange, label, dark }: { value: Level; on
               <i key={b} className={b <= i ? 'full' : ''} style={{ height: 5 + b * 4 }} />
             ))}
           </span>
-          {l}
+          {levelName(l)}
         </button>
       ))}
     </div>
@@ -26,7 +27,7 @@ export function LevelPicker({ value, onChange, label, dark }: { value: Level; on
 }
 
 export function LevelTag({ level }: { level: Level }) {
-  return <span className={`level-tag lt-${LEVELS.indexOf(level)}`}>{level}</span>;
+  return <span className={`level-tag lt-${LEVELS.indexOf(level)}`}>{levelName(level)}</span>;
 }
 
 export function ProgressBar({ value, label }: { value: number; label: string }) {
@@ -41,13 +42,13 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
 export function ResourceRow({ r, children }: { r: Resource; children?: ReactNode }) {
   return (
     <div className="resource-row">
-      <span className="source-tag">{r.source}</span>
+      <span className="source-tag">{term(r.source)}</span>
       <div className="grow">
         <a href={r.url} target="_blank" rel="noreferrer" className="resource-title">
           {r.title}
         </a>
         <div className="muted small">
-          {r.type} · {r.level} — {r.description}
+          {term(r.type)} · {levelName(r.level)} — {r.description}
         </div>
       </div>
       {children}

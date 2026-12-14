@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tr } from '../lib/lang';
 
 /**
  * Petites démonstrations visuelles d'un type, affichées sous son explication.
@@ -13,14 +14,11 @@ type State = 'chosen' | 'kept' | 'out' | 'banned';
 type Row = { tok: string; p: number; state: State; note?: string };
 
 // « Le chat mange ___ » : ce que le modèle propose pour le mot suivant.
-const BASE = [
-  { tok: 'la', p: 0.4 },
-  { tok: 'une', p: 0.22 },
-  { tok: 'du', p: 0.15 },
-  { tok: 'ses', p: 0.1 },
-  { tok: 'des', p: 0.08 },
-  { tok: 'vite', p: 0.05 },
-];
+const TOKS = tr(['la', 'une', 'du', 'ses', 'des', 'vite'], ['the', 'a', 'some', 'its', 'fish', 'fast']);
+const BASE = [0.4, 0.22, 0.15, 0.1, 0.08, 0.05].map((p, i) => ({ tok: TOKS[i], p }));
+/** Mots interdits par la règle du décodage contraint. */
+const BANNED = tr([3, 5], [4, 5]);
+const is = (kind: string, fr: string, en: string) => kind === fr || kind === en;
 
 const norm = (rows: Row[]) => {
   const s = rows.filter((r) => r.state !== 'out' && r.state !== 'banned').reduce((a, r) => a + r.p, 0);
@@ -37,32 +35,32 @@ function SamplingDemo({ kind }: { kind: string }) {
 
   if (kind === 'Greedy') {
     rows = BASE.map((b, i) => ({ ...b, state: i === 0 ? 'chosen' : 'out' }));
-    caption = 'On prend toujours le plus probable : « la ». Même question → même réponse, à chaque fois.';
-  } else if (kind === 'Température') {
+    caption = tr('On prend toujours le plus probable : « la ». Même question → même réponse, à chaque fois.', 'Always take the most likely word: “the”. Same question → same answer, every time.');
+  } else if (is(kind, 'Température', 'Temperature')) {
     const w = BASE.map((b) => b.p ** (1 / t));
     const s = w.reduce((a, x) => a + x, 0);
     rows = BASE.map((b, i) => ({ ...b, p: w[i] / s, state: 'kept' }));
     caption =
       t < 1
-        ? 'Température basse : « la » écrase tout. Le modèle devient prudent et prévisible.'
+        ? tr('Température basse : « la » écrase tout. Le modèle devient prudent et prévisible.', 'Low temperature: “the” crushes everything. The model becomes cautious and predictable.')
         : t > 1
-          ? 'Température haute : les barres s’égalisent. Même « vite » a ses chances : plus créatif, plus risqué.'
-          : 'Température 1 : les probabilités du modèle telles quelles.';
+          ? tr('Température haute : les barres s’égalisent. Même « vite » a ses chances : plus créatif, plus risqué.', 'High temperature: the bars even out. Even “fast” gets a chance: more creative, more risky.')
+          : tr('Température 1 : les probabilités du modèle telles quelles.', 'Temperature 1: the model’s probabilities as they are.');
   } else if (kind === 'Top-k') {
     rows = norm(kept(3));
-    caption = 'k = 3 : on garde les 3 premiers mots, on jette le reste, puis on tire au sort parmi les 3.';
+    caption = tr('k = 3 : on garde les 3 premiers mots, on jette le reste, puis on tire au sort parmi les 3.', 'k = 3: keep the top 3 words, drop the rest, then draw at random among the 3.');
   } else if (kind === 'Top-p (nucleus)') {
     rows = norm(kept(4));
-    caption = 'p = 85 % : on additionne les mots du plus probable au moins probable jusqu’à 85 % (40 + 22 + 15 + 10 = 87 %). Ici 4 mots. Si le modèle était sûr de lui, 1 seul suffirait.';
+    caption = tr('p = 85 % : on additionne les mots du plus probable au moins probable jusqu’à 85 % (40 + 22 + 15 + 10 = 87 %). Ici 4 mots. Si le modèle était sûr de lui, 1 seul suffirait.', 'p = 85%: add up words from most to least likely until reaching 85% (40 + 22 + 15 + 10 = 87%). Here 4 words. If the model were confident, 1 would be enough.');
   } else if (kind === 'Beam search') {
-    rows = BASE.map((b, i) => ({ ...b, state: i < 2 ? 'chosen' : 'out', note: i === 0 ? '→ « la souris »' : i === 1 ? '→ « une pomme »' : undefined }));
-    caption = 'On ne choisit pas encore : on garde 2 débuts de phrase et on continue chacun. À la fin, on prend la phrase entière la plus probable.';
-  } else if (kind === 'Pénalité de répétition') {
-    rows = norm(BASE.map((b, i) => ({ ...b, p: i === 0 ? b.p / 3 : b.p, state: 'kept', note: i === 0 ? 'déjà utilisé ↓' : undefined })));
-    caption = '« la » a déjà été écrit plus haut : sa probabilité est divisée. Le texte tourne moins en rond.';
-  } else if (kind === 'Décodage contraint') {
-    rows = norm(BASE.map((b) => ({ ...b, state: b.tok === 'vite' || b.tok === 'ses' ? 'banned' : 'kept' })));
-    caption = 'Une règle (ici : « un article seulement ») interdit certains mots : ils tombent à 0. Même principe pour forcer un JSON valide.';
+    rows = BASE.map((b, i) => ({ ...b, state: i < 2 ? 'chosen' : 'out', note: i === 0 ? tr('→ « la souris »', '→ “the mouse”') : i === 1 ? tr('→ « une pomme »', '→ “a pear”') : undefined }));
+    caption = tr('On ne choisit pas encore : on garde 2 débuts de phrase et on continue chacun. À la fin, on prend la phrase entière la plus probable.', 'Don’t choose yet: keep 2 sentence starts and continue each. At the end, take the most likely full sentence.');
+  } else if (is(kind, 'Pénalité de répétition', 'Repetition penalty')) {
+    rows = norm(BASE.map((b, i) => ({ ...b, p: i === 0 ? b.p / 3 : b.p, state: 'kept', note: i === 0 ? tr('déjà utilisé ↓', 'already used ↓') : undefined })));
+    caption = tr('« la » a déjà été écrit plus haut : sa probabilité est divisée. Le texte tourne moins en rond.', '“the” was already written above: its probability is divided. The text loops less.');
+  } else if (is(kind, 'Décodage contraint', 'Constrained decoding')) {
+    rows = norm(BASE.map((b, i) => ({ ...b, state: BANNED.includes(i) ? 'banned' : 'kept' })));
+    caption = tr('Une règle (ici : « un article seulement ») interdit certains mots : ils tombent à 0. Même principe pour forcer un JSON valide.', 'A rule (here: “a determiner only”) forbids some words: they drop to 0. Same idea to force valid JSON.');
   } else return null;
 
   const max = Math.max(...rows.map((r) => r.p));
@@ -71,10 +69,10 @@ function SamplingDemo({ kind }: { kind: string }) {
     <div className="kdemo">
       <div className="kdemo-head">
         <span className="kdemo-prompt">
-          Le chat mange <b>___</b>
+          {tr('Le chat mange', 'The cat eats')} <b>___</b>
         </span>
-        {kind === 'Température' && (
-          <span className="kdemo-temps" role="group" aria-label="Température">
+        {is(kind, 'Température', 'Temperature') && (
+          <span className="kdemo-temps" role="group" aria-label={tr('Température', 'Temperature')}>
             {TEMPS.map((x) => (
               <button key={x} className={`chip${t === x ? ' chip-on' : ''}`} aria-pressed={t === x} onClick={() => setT(x)}>
                 {x < 1 ? '❄️' : x > 1 ? '🔥' : '🌡️'} T = {x}
@@ -90,7 +88,7 @@ function SamplingDemo({ kind }: { kind: string }) {
             <span className="kdemo-track">
               <span className="kdemo-bar" style={{ width: `${max ? (r.p / max) * 100 : 0}%` }} />
             </span>
-            <span className="kdemo-pct">{r.state === 'banned' ? '🚫' : r.state === 'out' ? '—' : `${Math.round(r.p * 100)} %`}</span>
+            <span className="kdemo-pct">{r.state === 'banned' ? '🚫' : r.state === 'out' ? '—' : `${Math.round(r.p * 100)}${tr(' %', '%')}`}</span>
             {r.note && <span className="kdemo-note">{r.note}</span>}
           </li>
         ))}

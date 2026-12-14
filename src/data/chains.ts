@@ -1,3 +1,4 @@
+import { tr } from '../lib/lang';
 /**
  * La chaîne mémo de chaque chapitre : 5 ou 6 maillons à retenir dans l'ordre,
  * et une phrase-clé courte. C'est ce qu'on voit en premier, le texte vient après.
@@ -20,7 +21,7 @@ export interface MemoChain {
   loop?: string;
 }
 
-export const CHAINS: Record<string, MemoChain> = {
+const CHAINS_FR: Record<string, MemoChain> = {
   fondations: {
     mnemonic: 'Des vecteurs, une erreur, une pente, un petit pas.',
     links: [
@@ -117,3 +118,103 @@ export const CHAINS: Record<string, MemoChain> = {
     loop: 'chaque échec devient un test',
   },
 };
+
+const CHAINS_EN: Record<string, MemoChain> = {
+  fondations: {
+    mnemonic: 'Vectors, an error, a slope, a small step.',
+    links: [
+      { icon: '🔢', word: 'Vectors', hint: 'everything becomes numbers', slug: 'algebre-lineaire' },
+      { icon: '🎲', word: 'Probability', hint: 'measuring doubt', slug: 'probabilites' },
+      { icon: '🎯', word: 'Loss', hint: 'the error to reduce', slug: 'descente-gradient' },
+      { icon: '⛰️', word: 'Gradient', hint: 'the slope', slug: 'gradient' },
+      { icon: '👣', word: 'Small step', hint: 'θ ← θ − η·∇L', slug: 'descente-gradient' },
+    ],
+    loop: 'repeat until the bottom of the valley',
+  },
+  ml: {
+    mnemonic: 'Learn on the past, succeed on the new.',
+    links: [
+      { icon: '📊', word: 'Data', hint: 'examples + answers', slug: 'validation-croisee' },
+      { icon: '🧩', word: 'Model', hint: 'a function f(x)', slug: 'regression' },
+      { icon: '⚖️', word: 'Bias / variance', hint: 'not too simple, not by heart', slug: 'biais-variance' },
+      { icon: '🔧', word: 'Regularize', hint: 'curb memorizing', slug: 'regularisation' },
+      { icon: '✅', word: 'Test', hint: 'on fresh data', slug: 'metriques' },
+    ],
+  },
+  dl: {
+    mnemonic: 'Forward to predict, backward to correct.',
+    links: [
+      { icon: '🧱', word: 'Layers', hint: 'stacked neurons', slug: 'mlp' },
+      { icon: '⚡', word: 'Activation', hint: 'break the straight line', slug: 'activations' },
+      { icon: '➡️', word: 'Forward', hint: 'compute the prediction', slug: 'mlp' },
+      { icon: '⬅️', word: 'Backprop', hint: 'send the error back', slug: 'backpropagation' },
+      { icon: '🏃', word: 'Optimizer', hint: 'Adam updates', slug: 'optimiseurs' },
+    ],
+    loop: 'one batch after another',
+  },
+  transformers: {
+    mnemonic: 'Split, place, look at each other, predict.',
+    links: [
+      { icon: '✂️', word: 'Tokens', hint: 'text in pieces', slug: 'tokenisation' },
+      { icon: '📍', word: 'Embeddings', hint: 'meaning + position', slug: 'embeddings' },
+      { icon: '👀', word: 'Attention', hint: 'each word looks at the others', slug: 'self-attention' },
+      { icon: '🧠', word: 'Layers × N', hint: 'attention + MLP', slug: 'multi-head' },
+      { icon: '🔮', word: 'Next token', hint: 'a probability per word', slug: 'encodeur-decodeur' },
+    ],
+  },
+  llm: {
+    mnemonic: 'Read everything, learn to answer, learn to answer well.',
+    links: [
+      { icon: '📚', word: 'Pre-training', hint: 'predict the next word', slug: 'pretraining' },
+      { icon: '🎓', word: 'SFT', hint: 'imitate good answers', slug: 'sft' },
+      { icon: '👍', word: 'Preferences', hint: 'RLHF / DPO', slug: 'rlhf-dpo' },
+      { icon: '💬', word: 'Prompt', hint: 'brief it well', slug: 'prompting' },
+      { icon: '🎲', word: 'Generation', hint: 'temperature, top-p', slug: 'sampling' },
+    ],
+  },
+  rag: {
+    mnemonic: 'Search before answering.',
+    links: [
+      { icon: '📄', word: 'Split', hint: 'documents into chunks', slug: 'chunking' },
+      { icon: '🗂️', word: 'Index', hint: 'stored embeddings', slug: 'vector-db' },
+      { icon: '🔍', word: 'Search', hint: 'words + meaning', slug: 'hybrid-search' },
+      { icon: '🥇', word: 'Rerank', hint: 'keep the best', slug: 'reranking' },
+      { icon: '✍️', word: 'Answer', hint: 'with the sources', slug: 'rag' },
+    ],
+  },
+  agentic: {
+    mnemonic: 'Think, act, observe… and start again.',
+    links: [
+      { icon: '🎯', word: 'Goal', hint: 'what we want', slug: 'workflows-vs-agents' },
+      { icon: '🤔', word: 'Think', hint: 'pick the step', slug: 'planification' },
+      { icon: '🛠️', word: 'Act', hint: 'call a tool', slug: 'tool-use' },
+      { icon: '👁️', word: 'Observe', hint: 'read the result', slug: 'boucle-agentique' },
+      { icon: '🗃️', word: 'Remember', hint: 'keep what matters', slug: 'memoire' },
+    ],
+    loop: 'until the goal is reached',
+  },
+  harness: {
+    mnemonic: 'The model thinks, the harness acts and protects.',
+    links: [
+      { icon: '🧠', word: 'Model', hint: 'the brain', slug: 'agent-harness' },
+      { icon: '📦', word: 'Context', hint: 'right content, right time', slug: 'context-engineering' },
+      { icon: '📘', word: 'Instructions', hint: 'CLAUDE.md, skills', slug: 'skills-claude-md' },
+      { icon: '🔐', word: 'Guardrails', hint: 'permissions, hooks', slug: 'hooks-permissions' },
+      { icon: '👥', word: 'Subagents', hint: 'delegate, summarize', slug: 'subagents' },
+      { icon: '📏', word: 'Evaluate', hint: 'measure each version', slug: 'eval-harness' },
+    ],
+  },
+  mlops: {
+    mnemonic: 'Deploy, monitor, fix, on a loop.',
+    links: [
+      { icon: '🚀', word: 'Deploy', hint: 'behind an API', slug: 'serving' },
+      { icon: '📈', word: 'Monitor', hint: 'traces, quality, drift', slug: 'observabilite' },
+      { icon: '💰', word: 'Optimize', hint: 'cost and latency', slug: 'couts-latence' },
+      { icon: '🛡️', word: 'Secure', hint: 'prompt injection', slug: 'prompt-injection' },
+      { icon: '🧪', word: 'Evaluate', hint: 'regression tests', slug: 'eval-production' },
+    ],
+    loop: 'every failure becomes a test',
+  },
+};
+
+export const CHAINS: Record<string, MemoChain> = tr(CHAINS_FR, CHAINS_EN);

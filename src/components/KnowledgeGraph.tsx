@@ -5,6 +5,7 @@ import { CONCEPTS } from '../data/concepts';
 import { MODULES } from '../data/modules';
 import { conceptLevel, fitsLevel } from '../lib/levels';
 import { STATUS_LABEL, useProgress, type ConceptStatus } from '../lib/progress';
+import { tr } from '../lib/lang';
 
 const W = 1400;
 const H = 820;
@@ -164,7 +165,7 @@ export function KnowledgeGraph({ selected, onSelect }: Props) {
                 className="kg-pill"
                 tabIndex={0}
                 role="button"
-                aria-label={`Chapitre ${m.num} : ${m.name}. Ouvrir le résumé`}
+                aria-label={`${tr('Chapitre', 'Chapter')} ${m.num}: ${m.name}. ${tr('Ouvrir le résumé', 'Open summary')}`}
                 onMouseEnter={() => setHoverChapter(ch.id)}
                 onClick={() => onSelect(ch.id)}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(ch.id))}

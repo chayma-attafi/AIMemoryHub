@@ -1,5 +1,7 @@
 import type { Level } from './types';
 import { chapterById } from './chapters';
+import { tr } from '../lib/lang';
+import { BY_LEVEL_EN } from './chapterLevels.en';
 
 export interface LevelContent {
   summary: string;
@@ -11,9 +13,9 @@ export interface LevelContent {
  * Versions Débutant et Avancé de chaque chapitre.
  * La version Intermédiaire est celle de chapters.ts.
  */
-const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent }> = {
+const BY_LEVEL_FR: Record<string, { Beginner: LevelContent; Advanced: LevelContent }> = {
   fondations: {
-    Débutant: {
+    Beginner: {
       summary:
         "Une IA ne voit que des nombres. Un texte, une image ou un son est d'abord transformé en liste de nombres (un vecteur). Ensuite, l'IA apprend en se trompant : elle mesure son erreur, puis corrige un peu ses réglages pour se tromper moins la fois suivante. On répète ça des milliers de fois.",
       keyIdeas: [
@@ -28,7 +30,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Le learning rate est la taille de chaque pas.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "L'apprentissage est un problème d'optimisation non convexe en très grande dimension : on minimise une perte empirique par SGD sur mini-lots, avec un gradient obtenu par différentiation automatique en mode inverse. Les pertes découlent du maximum de vraisemblance (MSE ↔ bruit gaussien, entropie croisée ↔ distribution catégorielle), et les régularisations s'interprètent comme des a priori (L2 ↔ gaussien, L1 ↔ Laplace).",
       keyIdeas: [
@@ -45,7 +47,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   ml: {
-    Débutant: {
+    Beginner: {
       summary:
         "Au lieu d'écrire des règles à la main, on montre à l'ordinateur beaucoup d'exemples avec la bonne réponse (par exemple des emails marqués « spam » ou « pas spam »). Il trouve tout seul une règle qui sépare les cas. Ensuite, on vérifie qu'elle marche sur des exemples qu'il n'a jamais vus.",
       keyIdeas: [
@@ -60,7 +62,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         "L'overfitting, c'est apprendre par cœur au lieu de comprendre.",
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         'Le ML est de la minimisation du risque empirique sous contrainte de capacité. La généralisation se contrôle par la régularisation et la sélection de modèle par validation croisée (imbriquée si l’on règle des hyperparamètres). En pratique, les fuites de données, le décalage de distribution, le déséquilibre des classes et la calibration font plus de dégâts que le choix d’algorithme.',
       keyIdeas: [
@@ -77,7 +79,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   dl: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un réseau de neurones est une grande machine à calculer faite de couches. Chaque couche transforme un peu l'information : la première repère des détails simples (des bords dans une image), les suivantes des formes, puis des objets. Quand la réponse est fausse, le réseau ajuste automatiquement ses millions de réglages pour faire mieux.",
       keyIdeas: [
@@ -92,7 +94,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Les CNN sont faits pour les images, les RNN pour les séquences.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Les réseaux profonds s'entraînent grâce à des choix qui gardent les gradients bien conditionnés : initialisation adaptée à l'activation, connexions résiduelles, normalisation, optimiseurs adaptatifs avec warmup et décroissance du learning rate. Leur généralisation malgré la sur-paramétrisation s'explique en partie par les biais implicites du SGD (double descente, minima plats).",
       keyIdeas: [
@@ -109,7 +111,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   transformers: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un Transformer lit une phrase en entier d'un coup. Pour comprendre chaque mot, il regarde tous les autres mots et décide lesquels sont importants pour lui : c'est « l'attention ». Dans « le chat dort car il est fatigué », il comprend que « il » parle du chat. C'est l'architecture de tous les LLM, dont Claude.",
       keyIdeas: [
@@ -124,7 +126,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Un modèle comme GPT ou Claude génère le texte un token après l’autre.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Un bloc décodeur moderne enchaîne RMSNorm, attention multi-tête causale avec RoPE, puis un MLP SwiGLU, chacun dans une connexion résiduelle. Les variantes d'attention (multi-query, grouped-query) réduisent le KV cache, FlashAttention rend l'attention exacte efficace en mémoire, et l'extension de contexte passe par l'interpolation de RoPE et l'attention à fenêtre.",
       keyIdeas: [
@@ -141,7 +143,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   llm: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un LLM a lu une quantité énorme de textes et a appris un seul jeu : deviner le mot suivant. À force, il a appris la langue, beaucoup de connaissances et une forme de raisonnement. Ensuite, on lui a appris à suivre des instructions et à répondre de façon utile. Attention : il peut inventer des choses fausses avec assurance.",
       keyIdeas: [
@@ -156,7 +158,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Une hallucination est une réponse inventée mais présentée comme vraie.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Les capacités suivent des scaling laws (Chinchilla : ≈ 20 tokens par paramètre à calcul optimal), mais le coût d'inférence pousse à sur-entraîner des modèles plus petits. L'alignement combine SFT, optimisation de préférences (RLHF avec PPO, DPO et variantes) et du RL sur des récompenses vérifiables pour le raisonnement. Côté service : quantization, KV cache paginé, batching continu et décodage spéculatif.",
       keyIdeas: [
@@ -173,7 +175,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   rag: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un LLM ne connaît pas tes documents (ceux de ton entreprise, tes cours…). Le RAG règle ça : quand tu poses une question, on cherche d'abord les passages utiles dans tes documents, puis on les donne au modèle avec ta question. Il répond à partir de ces passages et peut dire d'où vient l'information.",
       keyIdeas: [
@@ -188,7 +190,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Il réduit les hallucinations, car le modèle s’appuie sur des sources.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Un RAG de production se conçoit comme un système de recherche : chunking guidé par la structure, contexte ajouté à chaque chunk, recherche hybride (BM25 + dense) avec fusion RRF, reranking par cross-encoder, réécriture ou décomposition des requêtes, filtrage par métadonnées et droits d'accès. On l'évalue composant par composant, avec des jeux annotés et des juges LLM calibrés.",
       keyIdeas: [
@@ -205,7 +207,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   agentic: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un agent, c'est un LLM qui peut agir, pas seulement parler. On lui donne un objectif et des outils (chercher sur le web, lancer du code, lire des fichiers). Il décide quoi faire, regarde le résultat, puis décide de la suite, jusqu'à avoir fini. Comme un assistant à qui on confie une mission.",
       keyIdeas: [
@@ -220,7 +222,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Un workflow suit des étapes fixes ; un agent choisit ses étapes.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Concevoir un système agentique, c'est arbitrer autonomie, fiabilité et coût : d'abord les patterns de workflow (chaining, routing, parallélisation, orchestrator-workers, evaluator-optimizer), puis des agents autonomes quand le chemin est imprévisible. Les points durs : la conception des outils, la gestion des erreurs, leur propagation en multi-agents, l'évaluation des trajectoires et la sécurité des actions.",
       keyIdeas: [
@@ -237,7 +239,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   harness: {
-    Débutant: {
+    Beginner: {
       summary:
         "Un LLM seul ne peut que produire du texte. Le harness, c'est le programme autour de lui qui lui permet d'agir : il lui envoie la tâche, exécute vraiment les actions demandées (lire un fichier, lancer une commande), lui renvoie les résultats, et vérifie qu'il n'a pas le droit de faire n'importe quoi. Claude Code en est un exemple.",
       keyIdeas: [
@@ -252,7 +254,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Les permissions évitent qu’un agent fasse des actions dangereuses.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "Le harness détermine une grande partie de la performance d'un agent : stratégie de contexte (compaction, mémoire sur fichiers, récupération juste-à-temps, divulgation progressive via les skills), choix des outils, politique de permissions et sandbox, hooks déterministes, orchestration de subagents, persistance et reprise de session, et une boucle d'évaluation pour comparer des variantes de harness.",
       keyIdeas: [
@@ -269,7 +271,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
     },
   },
   mlops: {
-    Débutant: {
+    Beginner: {
       summary:
         "Créer un modèle ne suffit pas : il faut le rendre utilisable par une application (le « déployer ») et vérifier qu'il continue de bien marcher. Avec le temps, les données changent et le modèle peut devenir moins bon. Il faut aussi surveiller ce qu'il coûte et sa rapidité.",
       keyIdeas: [
@@ -284,7 +286,7 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
         'Une API permet à une application d’appeler le modèle.',
       ],
     },
-    Avancé: {
+    Advanced: {
       summary:
         "La production LLM est un problème de systèmes : objectifs de latence (time-to-first-token, tokens/s), routage entre modèles selon la difficulté, cache de prompts, budgets de tokens, observabilité par traces (chaque appel modèle et outil), évaluation continue (offline sur jeux de régression, online par échantillonnage et juges), et défense en profondeur contre l'injection de prompt et l'exfiltration.",
       keyIdeas: [
@@ -302,9 +304,11 @@ const BY_LEVEL: Record<string, { Débutant: LevelContent; Avancé: LevelContent 
   },
 };
 
+const BY_LEVEL = tr(BY_LEVEL_FR, BY_LEVEL_EN);
+
 /** Le contenu du chapitre adapté au niveau choisi. */
 export function chapterContent(id: string, level: Level): LevelContent {
-  if (level !== 'Intermédiaire' && BY_LEVEL[id]) return BY_LEVEL[id][level];
+  if (level !== 'Intermediate' && BY_LEVEL[id]) return BY_LEVEL[id][level];
   const ch = chapterById(id)!;
   return { summary: ch.summary, keyIdeas: ch.keyIdeas, interview: ch.interview };
 }

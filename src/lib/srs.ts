@@ -1,3 +1,4 @@
+import { tr } from './lang';
 /** Répétition espacée simplifiée (inspirée de SM-2). */
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
 
@@ -40,10 +41,10 @@ export function schedule(prev: CardState | undefined, rating: Rating): CardState
 }
 
 export const RATINGS: { rating: Rating; label: string }[] = [
-  { rating: 'again', label: 'À revoir' },
-  { rating: 'hard', label: 'Difficile' },
-  { rating: 'good', label: 'Bien' },
-  { rating: 'easy', label: 'Facile' },
+  { rating: 'again', label: tr('À revoir', 'Again') },
+  { rating: 'hard', label: tr('Difficile', 'Hard') },
+  { rating: 'good', label: tr('Bien', 'Good') },
+  { rating: 'easy', label: tr('Facile', 'Easy') },
 ];
 
 export const isDue = (card: CardState | undefined) => !!card && card.due <= todayStr();

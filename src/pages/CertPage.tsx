@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { certById } from '../data/certifications';
 import { ProgressBar } from '../components/ui';
 import { useProgress } from '../lib/progress';
+import { tr } from '../lib/lang';
 
 export function CertPage() {
   const { id = '' } = useParams();
@@ -13,8 +14,8 @@ export function CertPage() {
   if (!cert) {
     return (
       <div className="page">
-        <h1>Certification introuvable</h1>
-        <Link to="/certifications">Retour</Link>
+        <h1>{tr('Certification introuvable', 'Certification not found')}</h1>
+        <Link to="/entretien?vue=certifications">{tr('Retour', 'Back')}</Link>
       </div>
     );
   }
@@ -27,7 +28,7 @@ export function CertPage() {
   return (
     <div className="page">
       <div className="muted small">
-        <Link to="/certifications">Certifications</Link> › {cert.code}
+        <Link to="/entretien?vue=certifications">{tr('Réviser · Certifications', 'Review · Certifications')}</Link> › {cert.code}
       </div>
       <header className="page-header">
         <div>
@@ -37,7 +38,7 @@ export function CertPage() {
         </div>
         {nextLesson && (
           <a href={nextLesson.url} target="_blank" rel="noreferrer" className="btn btn-primary">
-            Continuer : {nextLesson.num} ↗
+            {tr('Continuer :', 'Continue:')} {nextLesson.num} ↗
           </a>
         )}
       </header>
@@ -51,13 +52,13 @@ export function CertPage() {
             </div>
           ))}
           <div>
-            <div className="muted small">Ma progression</div>
+            <div className="muted small">{tr('Ma progression', 'My progress')}</div>
             <div className="strong">
-              {done} / {lessons.length} leçons
+              {done} / {lessons.length} {tr('leçons', 'lessons')}
             </div>
           </div>
         </div>
-        <ProgressBar value={done / lessons.length} label={`Progression ${cert.code}`} />
+        <ProgressBar value={done / lessons.length} label={`${tr('Progression', 'Progress')} ${cert.code}`} />
       </section>
 
       {cert.domains.map((d) => {
@@ -70,14 +71,14 @@ export function CertPage() {
                   {d.num} · {d.title}
                 </h2>
                 <p className="muted small">
-                  {d.weight} % de l'examen · {dDone} / {d.lessons.length} leçons
+                  {d.weight}{tr(" % de l'examen", '% of the exam')} · {dDone} / {d.lessons.length} {tr('leçons', 'lessons')}
                 </p>
               </div>
               <a href={d.url} target="_blank" rel="noreferrer" className="btn">
-                Domaine ↗
+                {tr('Domaine ↗', 'Domain ↗')}
               </a>
             </div>
-            <ProgressBar value={dDone / d.lessons.length} label={`Progression ${d.num}`} />
+            <ProgressBar value={dDone / d.lessons.length} label={`${tr('Progression', 'Progress')} ${d.num}`} />
             <ul className="lessons">
               {d.lessons.map((l) => {
                 const ls = state.lessons[l.id];
@@ -91,22 +92,22 @@ export function CertPage() {
                         className="check"
                         checked={!!ls?.done}
                         onChange={() => toggleLesson(l.id)}
-                        aria-label={`Leçon ${l.num} terminée`}
+                        aria-label={`${tr('Leçon', 'Lesson')} ${l.num} ${tr('terminée', 'done')}`}
                       />
                       <span className="lesson-num">{l.num}</span>
                       <a href={l.url} target="_blank" rel="noreferrer" className={`grow lesson-title ${ls?.done ? 'done' : ''}`}>
                         {l.title} ↗
                       </a>
                       <button className="btn btn-ghost" aria-expanded={notesOpen} onClick={() => setOpenNotes(notesOpen ? null : l.id)}>
-                        {ls?.notes ? 'Mes notes •' : 'Notes'}
+                        {ls?.notes ? tr('Mes notes •', 'My notes •') : 'Notes'}
                       </button>
                     </div>
                     {notesOpen && (
                       <textarea
                         className="textarea"
                         rows={5}
-                        aria-label={`Notes pour la leçon ${l.num}`}
-                        placeholder="Points clés, pièges d'examen, ce que je dois retenir…"
+                        aria-label={`${tr('Notes pour la leçon', 'Notes for lesson')} ${l.num}`}
+                        placeholder={tr("Points clés, pièges d'examen, ce que je dois retenir…", 'Key points, exam traps, what I need to remember…')}
                         value={ls?.notes ?? ''}
                         onChange={(e) => setLessonNotes(l.id, e.target.value)}
                       />

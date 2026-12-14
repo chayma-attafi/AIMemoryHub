@@ -1,4 +1,4 @@
-export type Level = 'Débutant' | 'Intermédiaire' | 'Avancé';
+export type Level = 'Beginner' | 'Intermediate' | 'Advanced';
 
 export interface ConceptRef {
   slug: string;

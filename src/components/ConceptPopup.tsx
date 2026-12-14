@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { chapterById } from '../data/chapters';
+import { CONCEPT_EXTRAS } from '../data/conceptLevels';
 import { conceptBySlug } from '../data/concepts';
 import { conceptRef, moduleById } from '../data/modules';
-import { conceptLevel, fitsLevel } from '../lib/levels';
+import { conceptLevel, fitsLevel, levelRank } from '../lib/levels';
 import { STATUS_LABEL, useProgress, type ConceptStatus } from '../lib/progress';
-import { ALL_CARDS } from '../lib/selectors';
-import { LevelTag } from './ui';
+import { ALL_CARDS, resourceById } from '../lib/selectors';
+import { KindsMap } from './KindsMap';
+import { LevelTag, ResourceRow } from './ui';
+import { tr } from '../lib/lang';
 
 const STATUSES: ConceptStatus[] = ['en-cours', 'a-revoir', 'maitrise'];
 
+type Tab = 'essentiel' | 'comprendre' | 'types' | 'pieges' | 'entretien' | 'ressources';
+
 /**
- * Un concept en un coup d'œil : peu de texte, fait pour être retenu.
- * Les concepts « avant » et « après » ouvrent leur propre popup.
+ * Tout un concept dans une carte, rangé en onglets : on n'a pas besoin
+ * d'ouvrir la fiche complète. Les concepts « avant » et « après » ouvrent
+ * leur propre popup.
  */
 export function ConceptPopup({
   slug,
@@ -25,11 +31,10 @@ export function ConceptPopup({
   onOpen: (slug: string) => void;
   onQuiz?: (slug: string) => void;
 }) {
-  const { conceptStatus, setConceptStatus, chapterLevel } = useProgress();
+  const { state, conceptStatus, setConceptStatus, chapterLevel } = useProgress();
   const ref = useRef<HTMLDivElement>(null);
-  const [card, setCard] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const [kind, setKind] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('essentiel');
+  const [openQ, setOpenQ] = useState<number | null>(0);
 
   const c = conceptRef(slug);
   const fiche = conceptBySlug(slug);
@@ -37,9 +42,8 @@ export function ConceptPopup({
   const ch = c ? chapterById(c.module) : undefined;
 
   useEffect(() => {
-    setCard(0);
-    setFlipped(false);
-    setKind(null);
+    setTab('essentiel');
+    setOpenQ(0);
     ref.current?.focus();
   }, [slug]);
 
@@ -52,16 +56,30 @@ export function ConceptPopup({
   if (!c || !mod || !ch) return null;
 
   const level = chapterLevel(mod.id);
+  const beginner = level === 'Beginner';
+  const extras = CONCEPT_EXTRAS[slug];
   const status = conceptStatus(slug);
-  const cards = ALL_CARDS.filter((q) => q.concept === slug && fitsLevel(q.level, level));
-  const q = cards[card % Math.max(cards.length, 1)];
+  const questions = ALL_CARDS.filter((q) => q.concept === slug && fitsLevel(q.level, level));
   const before = (fiche?.prerequisites ?? []).map(conceptRef).filter((r) => !!r);
   const after = (fiche?.next ?? []).map(conceptRef).filter((r) => !!r);
+  const resources = (fiche?.resources ?? [])
+    .map((id) => resourceById(id, state.customResources))
+    .filter((r) => !!r)
+    .sort((a, b) => Math.abs(levelRank(a.level) - levelRank(level)) - Math.abs(levelRank(b.level) - levelRank(level)));
+
+  const tabs: { id: Tab; label: string; show: boolean }[] = [
+    { id: 'essentiel', label: tr("L'essentiel", 'Essentials'), show: true },
+    { id: 'comprendre', label: tr('Comprendre', 'Understand'), show: !!fiche },
+    { id: 'types', label: fiche?.kinds ? `Types (${fiche.kinds.items.length})` : 'Types', show: !!fiche?.kinds },
+    { id: 'pieges', label: tr('Pièges', 'Pitfalls'), show: !!fiche?.pitfalls.length },
+    { id: 'entretien', label: `${tr('Entretien', 'Interview')} (${questions.length})`, show: questions.length > 0 },
+    { id: 'ressources', label: tr('Ressources', 'Resources'), show: resources.length > 0 },
+  ];
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
-        className="popup cpop"
+        className="popup cpop cpop2"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cpop-title"
@@ -69,7 +87,7 @@ export function ConceptPopup({
         ref={ref}
         style={{ ['--c' as string]: ch.color, ['--cl' as string]: ch.light }}
       >
-        <button className="popup-close" onClick={onClose} aria-label="Fermer">
+        <button className="popup-close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
 
@@ -80,116 +98,146 @@ export function ConceptPopup({
           <h2 id="cpop-title">{c.title}</h2>
           <LevelTag level={conceptLevel(slug)} />
         </div>
-        <p className="cpop-def">{c.def}</p>
+        <p className="cp2-def">{c.def}</p>
 
-        {/* Sa place dans la chaîne : ce qu'il faut avant, ce qui vient après. */}
-        <div className="cpop-path" aria-label="Sa place dans le parcours">
-          <div className="cpop-side">
-            <span className="cpop-label">Avant</span>
-            {before.length ? (
-              before.map((r) => (
-                <button key={r.slug} className="chip" onClick={() => onOpen(r.slug)}>
-                  {r.title}
-                </button>
-              ))
-            ) : (
-              <span className="muted small">point de départ</span>
-            )}
-          </div>
-          <span className="cpop-arrow" aria-hidden="true" />
-          <div className="cpop-me">{c.title}</div>
-          <span className="cpop-arrow" aria-hidden="true" />
-          <div className="cpop-side">
-            <span className="cpop-label">Après</span>
-            {after.length ? (
-              after.map((r) => (
-                <button key={r.slug} className="chip" onClick={() => onOpen(r.slug)}>
-                  {r.title}
-                </button>
-              ))
-            ) : (
-              <span className="muted small">fin du parcours</span>
-            )}
-          </div>
+        {/* Sa place dans le parcours, sur une ligne. */}
+        <div className="cp2-path" aria-label={tr('Sa place dans le parcours', 'Its place in the path')}>
+          <span className="cp2-path-label">{tr('Avant', 'Before')}</span>
+          {before.length ? (
+            before.map((r) => (
+              <button key={r.slug} className="chip" onClick={() => onOpen(r.slug)}>
+                {r.title}
+              </button>
+            ))
+          ) : (
+            <span className="muted small">{tr('point de départ', 'starting point')}</span>
+          )}
+          <span className="cp2-path-sep" aria-hidden="true">
+            →
+          </span>
+          <span className="cp2-path-label">{tr('Après', 'After')}</span>
+          {after.length ? (
+            after.map((r) => (
+              <button key={r.slug} className="chip" onClick={() => onOpen(r.slug)}>
+                {r.title}
+              </button>
+            ))
+          ) : (
+            <span className="muted small">{tr('fin du parcours', 'end of the path')}</span>
+          )}
         </div>
 
-        {fiche && (
-          <div className="cpop-grid">
-            <div className="cpop-box">
-              <span className="cpop-label">💡 Pour s'en souvenir</span>
-              <p>{fiche.intuition}</p>
-            </div>
-            {fiche.formula && (
-              <div className="cpop-box cpop-formula">
-                <span className="cpop-label">🧮 La formule</span>
-                <code>{fiche.formula}</code>
-              </div>
-            )}
-            {fiche.pitfalls[0] && (
-              <div className="cpop-box cpop-trap">
-                <span className="cpop-label">⚠️ Le piège</span>
-                <p>{fiche.pitfalls[0]}</p>
-              </div>
-            )}
-          </div>
-        )}
+        <div className="cp2-tabs" role="tablist">
+          {tabs
+            .filter((t) => t.show)
+            .map((t) => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+        </div>
 
-        {fiche?.kinds && (
-          <div className="cpop-kinds">
-            <span className="cpop-label">🧰 {fiche.kinds.title}</span>
-            <div className="chips">
-              {fiche.kinds.items
-                .filter((k) => fitsLevel(k.level ?? 'Débutant', level))
-                .map((k) => (
-                  <button key={k.name} className={`chip${kind === k.name ? ' chip-on' : ''}`} aria-pressed={kind === k.name} onClick={() => setKind(kind === k.name ? null : k.name)}>
-                    {k.icon && <span aria-hidden="true">{k.icon}</span>}
-                    {k.name}
-                  </button>
+        <div className="cp2-panel" role="tabpanel">
+          {tab === 'essentiel' && (
+            <div className="cp2-ess">
+              <div className="cp2-block">
+                <span className="cp2-label">{beginner && extras ? tr('Simplement', 'Simply put') : tr('En bref', 'In short')}</span>
+                <p>{beginner && extras ? extras.debutant.explain : (fiche?.tldr ?? c.def)}</p>
+              </div>
+              {fiche && (
+                <div className="cp2-block cp2-image">
+                  <span className="cp2-label">{tr("Pour s'en souvenir", 'To remember it')}</span>
+                  <p>{fiche.intuition}</p>
+                </div>
+              )}
+              {fiche?.pitfalls[0] && (
+                <div className="cp2-block cp2-trap">
+                  <span className="cp2-label">{tr('Le piège n° 1', 'Pitfall #1')}</span>
+                  <p>{fiche.pitfalls[0]}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'comprendre' && fiche && (
+            <div className="cp2-stack">
+              {fiche.formula && <div className="formula">{fiche.formula}</div>}
+              <p className="body">{fiche.technical}</p>
+              {fiche.code && (
+                <>
+                  <span className="cp2-label">{tr('Code minimal', 'Minimal code')} · {fiche.code.label}</span>
+                  <pre className="code">{fiche.code.source}</pre>
+                </>
+              )}
+            </div>
+          )}
+
+          {tab === 'types' && fiche?.kinds && (
+            <KindsMap key={slug} root={fiche.title} kinds={fiche.kinds} level={level} slug={slug} />
+          )}
+
+          {tab === 'pieges' && fiche && (
+            <div className="cp2-stack">
+              <ol className="cp2-list">
+                {fiche.pitfalls.map((p) => (
+                  <li key={p}>{p}</li>
                 ))}
+              </ol>
+              {level === 'Advanced' && extras && (
+                <>
+                  <span className="cp2-label">{tr('Pour aller au fond', 'Going deeper')}</span>
+                  <ul className="cp2-list">
+                    {extras.avance.deeper.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
-            {kind && <p className="cpop-kind-what">{fiche.kinds.items.find((k) => k.name === kind)?.what}</p>}
-          </div>
-        )}
+          )}
 
-        {q && (
-          <button className={`flash${flipped ? ' flipped' : ''}`} onClick={() => setFlipped((f) => !f)} aria-live="polite">
-            <span className="cpop-label">
-              🃏 {flipped ? 'Réponse' : 'Teste-toi'} <LevelTag level={q.level} />
-            </span>
-            <span className="flash-text">{flipped ? q.a : q.q}</span>
-            <span className="flash-hint">{flipped ? 'Clique pour revoir la question' : 'Clique pour voir la réponse'}</span>
-          </button>
-        )}
+          {tab === 'entretien' && (
+            <div className="cp2-stack">
+              {questions.map((q, i) => (
+                <div key={q.id} className="qa">
+                  <button className="qa-q" aria-expanded={openQ === i} onClick={() => setOpenQ(openQ === i ? null : i)}>
+                    <span className="grow">{q.q}</span>
+                    <LevelTag level={q.level} />
+                    <span aria-hidden="true" className="qa-sign">
+                      {openQ === i ? '−' : '+'}
+                    </span>
+                  </button>
+                  {openQ === i && <p className="body qa-a">{q.a}</p>}
+                </div>
+              ))}
+              {onQuiz && (
+                <button className="btn btn-chapter cp2-quiz" onClick={() => onQuiz(slug)}>
+                  {tr('Me tester sur ce concept (quiz)', 'Test me on this concept (quiz)')}
+                </button>
+              )}
+            </div>
+          )}
+
+          {tab === 'ressources' && (
+            <div className="cp2-stack">
+              {resources.map((r) => (
+                <ResourceRow key={r.id} r={r} />
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="popup-foot">
-          <div className="row wrap" role="group" aria-label="Où j'en suis">
+          <div className="row wrap" role="group" aria-label={tr("Où j'en suis", 'Where I am')}>
             {STATUSES.map((s) => (
               <button key={s} className={`btn${status === s ? ' btn-chapter' : ''}`} aria-pressed={status === s} onClick={() => setConceptStatus(slug, s)}>
                 {STATUS_LABEL[s]}
               </button>
             ))}
           </div>
-          <div className="row wrap">
-            {cards.length > 1 && (
-              <button
-                className="btn"
-                onClick={() => {
-                  setCard((n) => n + 1);
-                  setFlipped(false);
-                }}
-              >
-                Autre question
-              </button>
-            )}
-            {onQuiz && cards.length > 0 && (
-              <button className="btn" onClick={() => onQuiz(slug)}>
-                🎯 Quiz
-              </button>
-            )}
-            <Link to={`/concept/${slug}`} className="btn btn-chapter">
-              Fiche complète →
-            </Link>
-          </div>
+          <Link to={`/concept/${slug}`} className="small cp2-full">
+            {tr('Ouvrir en pleine page', 'Open full page')}
+          </Link>
         </div>
       </div>
     </div>

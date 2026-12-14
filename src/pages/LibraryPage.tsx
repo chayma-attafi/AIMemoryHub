@@ -6,10 +6,11 @@ import type { Level, Resource, ResourceSource, ResourceType } from '../data/type
 import { ResourceRow } from '../components/ui';
 import { RESOURCE_STATUS_LABEL, useProgress, type ResourceStatus } from '../lib/progress';
 import { allResources, moduleLabel } from '../lib/selectors';
+import { levelName, term, tr } from '../lib/lang';
 
 const SOURCES: ResourceSource[] = ['Hugging Face', 'Kaggle', 'GitHub', 'Anthropic', 'DeepLearning.AI', 'Google', 'Université', 'YouTube', 'Blog', 'Paper', 'Autre'];
 const TYPES: ResourceType[] = ['Cours', 'Article', 'Paper', 'Vidéo', 'Repo', 'Docs', 'Livre', 'Outil'];
-const LEVELS: Level[] = ['Débutant', 'Intermédiaire', 'Avancé'];
+const LEVELS: Level[] = ['Beginner', 'Intermediate', 'Advanced'];
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -44,9 +45,9 @@ export function LibraryPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Bibliothèque</h1>
+          <h1>{tr('Bibliothèque', 'Library')}</h1>
           <p className="muted">
-            {all.length} ressources sélectionnées : Hugging Face, Kaggle, GitHub, Anthropic, cours universitaires, papers…
+            {all.length} {tr('ressources sélectionnées : Hugging Face, Kaggle, GitHub, Anthropic, cours universitaires, papers…', 'curated resources: Hugging Face, Kaggle, GitHub, Anthropic, university courses, papers…')}
           </p>
         </div>
       </header>
@@ -56,24 +57,24 @@ export function LibraryPage() {
       <section className="card">
         <div className="filters">
           <div className="field">
-            <label htmlFor="f-q">Recherche</label>
-            <input id="f-q" className="input" value={q} placeholder="Titre, sujet, source…" onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {})} />
+            <label htmlFor="f-q">{tr('Recherche', 'Search')}</label>
+            <input id="f-q" className="input" value={q} placeholder={tr('Titre, sujet, source…', 'Title, topic, source…')} onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {})} />
           </div>
           <Select id="f-mod" label="Module" value={mod} onChange={setMod} options={MODULES.map((m) => [m.id, `${m.num} · ${m.name}`])} />
-          <Select id="f-src" label="Source" value={source} onChange={setSource} options={SOURCES.map((s) => [s, s])} />
-          <Select id="f-type" label="Type" value={type} onChange={setType} options={TYPES.map((t) => [t, t])} />
+          <Select id="f-src" label="Source" value={source} onChange={setSource} options={SOURCES.map((s) => [s, term(s)])} />
+          <Select id="f-type" label="Type" value={type} onChange={setType} options={TYPES.map((t) => [t, term(t)])} />
           <Select
             id="f-status"
-            label="Mon statut"
+            label={tr('Mon statut', 'My status')}
             value={status}
             onChange={setStatus}
-            options={[['aucun', 'Pas commencé'], ...Object.entries(RESOURCE_STATUS_LABEL)]}
+            options={[['aucun', tr('Pas commencé', 'Not started')], ...Object.entries(RESOURCE_STATUS_LABEL)]}
           />
         </div>
 
         {conceptHits.length > 0 && (
           <div className="chip-group">
-            <div className="muted small">Concepts correspondants</div>
+            <div className="muted small">{tr('Concepts correspondants', 'Matching concepts')}</div>
             <div className="chips">
               {conceptHits.map((c) => (
                 <Link key={c.slug} to={`/concept/${c.slug}`} className="chip chip-accent">
@@ -84,13 +85,13 @@ export function LibraryPage() {
           </div>
         )}
 
-        <p className="muted small">{filtered.length} résultat(s)</p>
+        <p className="muted small">{filtered.length} {tr('résultat(s)', 'result(s)')}</p>
         {filtered.map((r) => (
           <ResourceRow key={r.id} r={r}>
             <div className="row-actions">
               <span className="muted small">{r.modules.map(moduleLabel).join(', ')}</span>
               <label className="sr-only" htmlFor={`st-${r.id}`}>
-                Statut de {r.title}
+                {tr('Statut de', 'Status of')} {r.title}
               </label>
               <select
                 id={`st-${r.id}`}
@@ -107,7 +108,7 @@ export function LibraryPage() {
               </select>
               {r.custom && (
                 <button className="btn btn-ghost" onClick={() => removeResource(r.id)}>
-                  Supprimer
+                  {tr('Supprimer', 'Delete')}
                 </button>
               )}
             </div>
@@ -123,7 +124,7 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <select id={id} className="select" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Tous</option>
+        <option value="">{tr('Tous', 'All')}</option>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -136,7 +137,7 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
 
 function AddResourceForm({ onAdd }: { onAdd: (r: Resource) => void }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ title: '', url: '', source: 'Autre' as ResourceSource, type: 'Cours' as ResourceType, module: 'llm', level: 'Débutant' as Level, description: '' });
+  const [form, setForm] = useState({ title: '', url: '', source: 'Autre' as ResourceSource, type: 'Cours' as ResourceType, module: 'llm', level: 'Beginner' as Level, description: '' });
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   function submit(e: FormEvent) {
@@ -160,7 +161,7 @@ function AddResourceForm({ onAdd }: { onAdd: (r: Resource) => void }) {
     return (
       <div>
         <button className="btn btn-primary" onClick={() => setOpen(true)}>
-          + Ajouter une ressource
+          {tr('+ Ajouter une ressource', '+ Add a resource')}
         </button>
       </div>
     );
@@ -168,21 +169,21 @@ function AddResourceForm({ onAdd }: { onAdd: (r: Resource) => void }) {
 
   return (
     <form className="card add-form" onSubmit={submit}>
-      <h2>Nouvelle ressource</h2>
+      <h2>{tr('Nouvelle ressource', 'New resource')}</h2>
       <div className="filters">
         <div className="field wide">
           <label htmlFor="a-url">URL</label>
           <input id="a-url" className="input" type="url" required value={form.url} onChange={set('url')} placeholder="https://…" />
         </div>
         <div className="field wide">
-          <label htmlFor="a-title">Titre</label>
+          <label htmlFor="a-title">{tr('Titre', 'Title')}</label>
           <input id="a-title" className="input" required value={form.title} onChange={set('title')} />
         </div>
         <div className="field">
           <label htmlFor="a-src">Source</label>
           <select id="a-src" className="select" value={form.source} onChange={set('source')}>
             {SOURCES.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>{term(s)}</option>
             ))}
           </select>
         </div>
@@ -190,7 +191,7 @@ function AddResourceForm({ onAdd }: { onAdd: (r: Resource) => void }) {
           <label htmlFor="a-type">Type</label>
           <select id="a-type" className="select" value={form.type} onChange={set('type')}>
             {TYPES.map((t) => (
-              <option key={t}>{t}</option>
+              <option key={t} value={t}>{term(t)}</option>
             ))}
           </select>
         </div>
@@ -205,24 +206,24 @@ function AddResourceForm({ onAdd }: { onAdd: (r: Resource) => void }) {
           </select>
         </div>
         <div className="field">
-          <label htmlFor="a-level">Niveau</label>
+          <label htmlFor="a-level">{tr('Niveau', 'Level')}</label>
           <select id="a-level" className="select" value={form.level} onChange={set('level')}>
             {LEVELS.map((l) => (
-              <option key={l}>{l}</option>
+              <option key={l} value={l}>{levelName(l)}</option>
             ))}
           </select>
         </div>
         <div className="field wide">
-          <label htmlFor="a-desc">Pourquoi cette ressource ?</label>
+          <label htmlFor="a-desc">{tr('Pourquoi cette ressource ?', 'Why this resource?')}</label>
           <input id="a-desc" className="input" value={form.description} onChange={set('description')} />
         </div>
       </div>
       <div className="row">
         <button className="btn btn-primary" type="submit">
-          Enregistrer
+          {tr('Enregistrer', 'Save')}
         </button>
         <button className="btn" type="button" onClick={() => setOpen(false)}>
-          Annuler
+          {tr('Annuler', 'Cancel')}
         </button>
       </div>
     </form>

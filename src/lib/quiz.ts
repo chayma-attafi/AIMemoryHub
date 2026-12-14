@@ -3,6 +3,7 @@ import { MODULES } from '../data/modules';
 import type { Level } from '../data/types';
 import { conceptLevel, fitsLevel } from './levels';
 import { ALL_CARDS } from './selectors';
+import { tr } from './lang';
 
 export type QuizKind = 'def' | 'image' | 'technique' | 'entretien';
 
@@ -19,10 +20,10 @@ export interface QuizQuestion {
 }
 
 export const KIND_LABEL: Record<QuizKind, { icon: string; label: string; ask: string }> = {
-  def: { icon: '📖', label: 'Définition', ask: 'Quel concept correspond à cette définition ?' },
-  image: { icon: '💡', label: 'Image mentale', ask: 'Quel concept cette image décrit-elle ?' },
-  technique: { icon: '🧰', label: 'Technique', ask: 'De quel type s’agit-il ?' },
-  entretien: { icon: '🎤', label: 'Entretien', ask: 'Quelle est la bonne réponse ?' },
+  def: { icon: '📖', label: tr('Définition', 'Definition'), ask: tr('Quel concept correspond à cette définition ?', 'Which concept matches this definition?') },
+  image: { icon: '💡', label: tr('Image mentale', 'Mental image'), ask: tr('Quel concept cette image décrit-elle ?', 'Which concept does this image describe?') },
+  technique: { icon: '🧰', label: tr('Technique', 'Technique'), ask: tr('De quel type s’agit-il ?', 'Which type is it?') },
+  entretien: { icon: '🎤', label: tr('Entretien', 'Interview'), ask: tr('Quelle est la bonne réponse ?', 'What is the right answer?') },
 };
 
 const shuffle = <T>(a: T[]) => {
@@ -64,7 +65,7 @@ export function makeQuiz(scope: QuizScope): QuizQuestion[] {
   const quiz = generate(scope);
   // Trop peu de questions à ce niveau dans le chapitre : on prend tout le chapitre.
   if (scope.concept || quiz.length >= Math.min(scope.size ?? 8, 6)) return quiz;
-  return generate({ ...scope, level: 'Avancé' });
+  return generate({ ...scope, level: 'Advanced' });
 }
 
 function generate({ module, concept, level, size = 8 }: QuizScope): QuizQuestion[] {
@@ -92,7 +93,7 @@ function generate({ module, concept, level, size = 8 }: QuizScope): QuizQuestion
       if (im) byKind.image.push(im);
 
       for (const k of fiche.kinds?.items ?? []) {
-        if (!fitsLevel(k.level ?? 'Débutant', level) && !concept) continue;
+        if (!fitsLevel(k.level ?? 'Beginner', level) && !concept) continue;
         const names = fiche.kinds!.items.map((x) => x.name);
         const t = build({ ...base, id: `${c.slug}#k-${k.name}`, kind: 'technique', prompt: k.what, explain: k.example ? `${k.name} · exemple : ${k.example}` : k.name }, k.name, names);
         if (t) byKind.technique.push(t);

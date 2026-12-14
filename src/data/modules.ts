@@ -1,9 +1,11 @@
+import { tr } from '../lib/lang';
+import { MODULES_EN } from './modules.en';
 import type { Module } from './types';
 
 const c = (slug: string, title: string, def: string) => ({ slug, title, def });
 
 /** La carte des connaissances, dans l'ordre du parcours. Chaque concept a une définition en une phrase. */
-export const MODULES: Module[] = [
+const MODULES_FR: Module[] = [
   {
     id: 'fondations',
     num: '00',
@@ -142,6 +144,8 @@ export const MODULES: Module[] = [
     ],
   },
 ];
+
+export const MODULES: Module[] = tr(MODULES_FR, MODULES_EN);
 
 export const moduleById = (id: string) => MODULES.find((m) => m.id === id);
 

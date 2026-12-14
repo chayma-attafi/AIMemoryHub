@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { CERTIFICATIONS, OTHER_CERTS } from '../data/certifications';
 import { ProgressBar } from '../components/ui';
 import { useProgress } from '../lib/progress';
+import { tr } from '../lib/lang';
 
 export function CertsPage() {
   const { state } = useProgress();
@@ -10,10 +11,9 @@ export function CertsPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Certifications Claude</h1>
+          <h1>{tr('Certifications Claude', 'Claude certifications')}</h1>
           <p className="muted">
-            Suis ta progression leçon par leçon et garde tes notes ici. Les leçons s'ouvrent sur aicertguides.com, un site
-            communautaire indépendant (non affilié à Anthropic).
+            {tr("Suis ta progression leçon par leçon et garde tes notes ici. Les leçons s'ouvrent sur aicertguides.com, un site communautaire indépendant (non affilié à Anthropic).", 'Track your progress lesson by lesson and keep your notes here. Lessons open on aicertguides.com, an independent community site (not affiliated with Anthropic).')}
           </p>
         </div>
       </header>
@@ -37,41 +37,40 @@ export function CertsPage() {
               </div>
               <div className="row between">
                 <span className="small">
-                  {c.domains.length} domaines · {lessons.length} leçons
+                  {c.domains.length} {tr('domaines', 'domains')} · {lessons.length} {tr('leçons', 'lessons')}
                 </span>
-                <span className="small strong">{Math.round((done / lessons.length) * 100)} %</span>
+                <span className="small strong">{Math.round((done / lessons.length) * 100)}{tr(' %', '%')}</span>
               </div>
-              <ProgressBar value={done / lessons.length} label={`Progression ${c.code}`} />
+              <ProgressBar value={done / lessons.length} label={`${tr('Progression', 'Progress')} ${c.code}`} />
             </Link>
           );
         })}
       </div>
 
       <section className="card">
-        <h2>Autres certifications et cours officiels</h2>
+        <h2>{tr('Autres certifications et cours officiels', 'Other certifications and official courses')}</h2>
         {OTHER_CERTS.map((c) => (
           <a key={c.code} href={c.url} target="_blank" rel="noreferrer" className="list-row">
             <div>
               <div className="strong">
                 {c.code} · {c.name}
               </div>
-              <div className="muted small">Programme pas encore importé dans la plateforme</div>
+              <div className="muted small">{tr('Programme pas encore importé dans la plateforme', 'Syllabus not yet imported into the app')}</div>
             </div>
-            <span className="muted small">Ouvrir ↗</span>
+            <span className="muted small">{tr('Ouvrir ↗', 'Open ↗')}</span>
           </a>
         ))}
         <a href="https://anthropic.skilljar.com/" target="_blank" rel="noreferrer" className="list-row">
           <div>
-            <div className="strong">Anthropic Academy (officiel)</div>
-            <div className="muted small">Cours gratuits d'Anthropic : API Claude, MCP, Claude Code, agents</div>
+            <div className="strong">Anthropic Academy {tr('(officiel)', '(official)')}</div>
+            <div className="muted small">{tr("Cours gratuits d'Anthropic : API Claude, MCP, Claude Code, agents", 'Free Anthropic courses: Claude API, MCP, Claude Code, agents')}</div>
           </div>
-          <span className="muted small">Ouvrir ↗</span>
+          <span className="muted small">{tr('Ouvrir ↗', 'Open ↗')}</span>
         </a>
       </section>
 
       <p className="muted small">
-        Les informations d'examen (questions, durée, prix, score) viennent d'aicertguides.com : vérifie-les sur le guide officiel
-        d'Anthropic avant de t'inscrire.
+        {tr("Les informations d'examen (questions, durée, prix, score) viennent d'aicertguides.com : vérifie-les sur le guide officiel d'Anthropic avant de t'inscrire.", 'Exam details (questions, duration, price, score) come from aicertguides.com: check them against Anthropic’s official guide before you register.')}
       </p>
     </div>
   );

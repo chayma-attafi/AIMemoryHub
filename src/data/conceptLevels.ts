@@ -1,4 +1,6 @@
 import type { InterviewQuestion } from './types';
+import { tr } from '../lib/lang';
+import { CONCEPT_EXTRAS_EN } from './conceptLevels.en';
 
 /**
  * Compléments par niveau pour les fiches complètes :
@@ -10,7 +12,7 @@ export interface ConceptLevelExtras {
   avance: { deeper: string[]; question: InterviewQuestion };
 }
 
-export const CONCEPT_EXTRAS: Record<string, ConceptLevelExtras> = {
+const CONCEPT_EXTRAS_FR: Record<string, ConceptLevelExtras> = {
   'biais-variance': {
     debutant: {
       explain:
@@ -152,3 +154,5 @@ export const CONCEPT_EXTRAS: Record<string, ConceptLevelExtras> = {
     },
   },
 };
+
+export const CONCEPT_EXTRAS: Record<string, ConceptLevelExtras> = tr(CONCEPT_EXTRAS_FR, CONCEPT_EXTRAS_EN);

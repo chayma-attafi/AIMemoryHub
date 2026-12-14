@@ -1,4 +1,5 @@
 import type { CertDomain, Certification } from './types';
+import { tr } from '../lib/lang';
 
 /**
  * Programmes des certifications Claude, d'après aicertguides.com (site communautaire indépendant,
@@ -22,13 +23,13 @@ export const CERTIFICATIONS: Certification[] = [
     id: 'ccar-f',
     code: 'CCAR-F',
     name: 'Claude Certified Architect — Foundations',
-    audience: 'Architectes et praticiens qui conçoivent des systèmes agentiques avec Claude.',
+    audience: tr('Architectes et praticiens qui conçoivent des systèmes agentiques avec Claude.', 'Architects and practitioners who design agentic systems with Claude.'),
     landingUrl: `${BASE}/learn`,
     facts: [
       { label: 'Questions', value: '60' },
-      { label: 'Durée', value: '120 min' },
-      { label: 'Score requis', value: '720 / 1000' },
-      { label: 'Prix', value: '125 USD' },
+      { label: tr('Durée', 'Duration'), value: '120 min' },
+      { label: tr('Score requis', 'Passing score'), value: '720 / 1000' },
+      { label: tr('Prix', 'Price'), value: '125 USD' },
     ],
     domains: [
       domain('D1', 'Agentic Architecture & Orchestration', 27, '/learn/1-agentic-architecture', [
@@ -77,13 +78,13 @@ export const CERTIFICATIONS: Certification[] = [
     id: 'ccar-p',
     code: 'CCAR-P',
     name: 'Claude Certified Architect — Professional',
-    audience: 'Architectes qui portent des solutions Claude de la découverte à la production.',
+    audience: tr('Architectes qui portent des solutions Claude de la découverte à la production.', 'Architects who take Claude solutions from discovery to production.'),
     landingUrl: `${BASE}/ccar-p`,
     facts: [
       { label: 'Questions', value: '63' },
-      { label: 'Durée', value: '120 min' },
-      { label: 'Score requis', value: '720 / 1000' },
-      { label: 'Prix', value: '175 USD' },
+      { label: tr('Durée', 'Duration'), value: '120 min' },
+      { label: tr('Score requis', 'Passing score'), value: '720 / 1000' },
+      { label: tr('Prix', 'Price'), value: '175 USD' },
     ],
     domains: [
       domain('D1', 'Solution Design & Architecture', 17, '/ccar-p/learn/1-solution-design', [

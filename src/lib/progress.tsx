@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { MODULES } from '../data/modules';
 import type { Level, Resource } from '../data/types';
 import { addDays, schedule, todayStr, type CardState, type Rating } from './srs';
+import { tr } from './lang';
 
 export type ConceptStatus = 'nouveau' | 'en-cours' | 'a-revoir' | 'maitrise';
 export type ResourceStatus = 'a-lire' | 'en-cours' | 'termine';
@@ -29,10 +30,18 @@ const EMPTY: ProgressState = {
   levels: {},
 };
 
+// Levels were stored in French before the app switched to English.
+const OLD_LEVELS: Record<string, Level> = { Débutant: 'Beginner', Intermédiaire: 'Intermediate', Avancé: 'Advanced' };
+
+function migrate(s: ProgressState): ProgressState {
+  const levels = Object.fromEntries(Object.entries(s.levels ?? {}).map(([k, v]) => [k, OLD_LEVELS[v] ?? v])) as Record<string, Level>;
+  return { ...s, levels };
+}
+
 function load(): ProgressState {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+    return raw ? migrate({ ...EMPTY, ...JSON.parse(raw) }) : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -55,7 +64,7 @@ function useProgressState() {
   return useMemo(
     () => ({
       state,
-      chapterLevel: (id: string): Level => state.levels[id] ?? 'Débutant',
+      chapterLevel: (id: string): Level => state.levels[id] ?? 'Beginner',
       hasChapterLevel: (id: string) => !!state.levels[id],
       setChapterLevel: (id: string, level: Level) => setState((s) => ({ ...s, levels: { ...s.levels, [id]: level } })),
       setAllLevels: (level: Level) =>
@@ -90,7 +99,7 @@ function useProgressState() {
       removeResource: (id: string) =>
         setState((s) => ({ ...s, customResources: s.customResources.filter((r) => r.id !== id) })),
       exportJson: () => JSON.stringify(state, null, 2),
-      importJson: (json: string) => setState({ ...EMPTY, ...JSON.parse(json) }),
+      importJson: (json: string) => setState(migrate({ ...EMPTY, ...JSON.parse(json) })),
     }),
     [state],
   );
@@ -111,14 +120,14 @@ export function useProgress(): ProgressApi {
 }
 
 export const STATUS_LABEL: Record<ConceptStatus, string> = {
-  nouveau: 'Nouveau',
-  'en-cours': 'En cours',
-  'a-revoir': 'À revoir',
-  maitrise: 'Maîtrisé',
+  nouveau: tr('Nouveau', 'New'),
+  'en-cours': tr('En cours', 'In progress'),
+  'a-revoir': tr('À revoir', 'To review'),
+  maitrise: tr('Maîtrisé', 'Mastered'),
 };
 
 export const RESOURCE_STATUS_LABEL: Record<ResourceStatus, string> = {
-  'a-lire': 'À lire',
-  'en-cours': 'En cours',
-  termine: 'Terminé',
+  'a-lire': tr('À lire', 'To read'),
+  'en-cours': tr('En cours', 'In progress'),
+  termine: tr('Terminé', 'Done'),
 };

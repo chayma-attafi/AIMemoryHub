@@ -8,6 +8,7 @@ import { conceptLevel, fitsLevel, levelRank } from '../lib/levels';
 import { STATUS_LABEL, useProgress, type ConceptStatus } from '../lib/progress';
 import { ALL_CARDS, allResources, resourceById } from '../lib/selectors';
 import { KindsMap } from '../components/KindsMap';
+import { levelName, tr } from '../lib/lang';
 
 const STATUSES: ConceptStatus[] = ['en-cours', 'a-revoir', 'maitrise'];
 
@@ -22,8 +23,8 @@ export function ConceptPage() {
   if (!ref && !fiche) {
     return (
       <div className="page">
-        <h1>Concept introuvable</h1>
-        <Link to="/">Retour à l'exploration</Link>
+        <h1>{tr('Concept introuvable', 'Concept not found')}</h1>
+        <Link to="/">{tr("Retour à l'exploration", 'Back to explore')}</Link>
       </div>
     );
   }
@@ -41,8 +42,8 @@ export function ConceptPage() {
       : allResources(state.customResources).filter((r) => r.modules.includes(mod.id))
   ).sort((a, b) => Math.abs(levelRank(a.level) - levelRank(level)) - Math.abs(levelRank(b.level) - levelRank(level)));
 
-  const beginner = level === 'Débutant';
-  const advanced = level === 'Avancé';
+  const beginner = level === 'Beginner';
+  const advanced = level === 'Advanced';
   const showTechnical = !beginner || showTech;
 
   return (
@@ -59,7 +60,7 @@ export function ConceptPage() {
           </div>
           <h1>{title}</h1>
         </div>
-        <div className="row wrap" role="group" aria-label="Ma maîtrise de ce concept">
+        <div className="row wrap" role="group" aria-label={tr('Ma maîtrise de ce concept', 'My mastery of this concept')}>
           {STATUSES.map((s) => (
             <button key={s} className={`btn ${status === s ? 'btn-primary' : ''}`} aria-pressed={status === s} onClick={() => setConceptStatus(slug, s)}>
               {STATUS_LABEL[s]}
@@ -69,15 +70,15 @@ export function ConceptPage() {
       </header>
 
       <div className="level-bar">
-        <span className="small strong">Affichage pour le niveau</span>
-        <LevelPicker label={`Mon niveau en ${mod.name}`} value={level} onChange={(l) => setChapterLevel(mod.id, l)} />
-        <span className="muted small">(s'applique à tout le chapitre {mod.name})</span>
+        <span className="small strong">{tr('Affichage pour le niveau', 'Showing for level')}</span>
+        <LevelPicker label={`${tr('Mon niveau en', 'My level in')} ${mod.name}`} value={level} onChange={(l) => setChapterLevel(mod.id, l)} />
+        <span className="muted small">({tr("s'applique à tout le chapitre", 'applies to the whole chapter')} {mod.name})</span>
       </div>
 
       {!fitsLevel(cLevel, level) && (
         <div className="notice">
-          Ce concept est de niveau <b>{cLevel.toLowerCase()}</b>, au-dessus de ton niveau actuel en {mod.name}.
-          {fiche && fiche.prerequisites.length > 0 && <> Commence par ses prérequis (à droite).</>}
+          {tr('Ce concept est de niveau', 'This concept is')} <b>{levelName(cLevel).toLowerCase()}</b>{tr(', au-dessus de ton niveau actuel en', ' level, above your current level in')} {mod.name}.
+          {fiche && fiche.prerequisites.length > 0 && <> {tr('Commence par ses prérequis (à droite).', 'Start with its prerequisites (on the right).')}</>}
         </div>
       )}
 
@@ -86,13 +87,13 @@ export function ConceptPage() {
           {fiche ? (
             <>
               <section className="tldr">
-                <div className="eyebrow">{beginner && extras ? 'Simplement' : 'TL;DR'}</div>
+                <div className="eyebrow">{beginner && extras ? tr('Simplement', 'Simply put') : 'TL;DR'}</div>
                 <p>{beginner && extras ? extras.debutant.explain : fiche.tldr}</p>
               </section>
 
               {beginner && (
                 <section className="card">
-                  <h2>Pour se représenter</h2>
+                  <h2>{tr('Pour se représenter', 'Picture it')}</h2>
                   <p className="body">{fiche.intuition}</p>
                 </section>
               )}
@@ -106,7 +107,7 @@ export function ConceptPage() {
 
               {beginner && !showTech && (
                 <button className="btn reveal" onClick={() => setShowTech(true)}>
-                  Voir la version technique (formule, code) ↓
+                  {tr('Voir la version technique (formule, code) ↓', 'See the technical version (formula, code) ↓')}
                 </button>
               )}
 
@@ -120,7 +121,7 @@ export function ConceptPage() {
                       </div>
                     )}
                     <div>
-                      <h2>L'essentiel technique</h2>
+                      <h2>{tr("L'essentiel technique", 'Technical essentials')}</h2>
                       {fiche.formula && <div className="formula">{fiche.formula}</div>}
                       <p className="body">{fiche.technical}</p>
                     </div>
@@ -128,7 +129,7 @@ export function ConceptPage() {
 
                   {fiche.code && (
                     <section className="card">
-                      <h2>Code minimal · {fiche.code.label}</h2>
+                      <h2>{tr('Code minimal', 'Minimal code')} · {fiche.code.label}</h2>
                       <pre className="code">{fiche.code.source}</pre>
                     </section>
                   )}
@@ -136,7 +137,7 @@ export function ConceptPage() {
               )}
 
               <section className="card">
-                <h2>Pièges fréquents</h2>
+                <h2>{tr('Pièges fréquents', 'Common pitfalls')}</h2>
                 <ul className="body">
                   {(beginner ? fiche.pitfalls.slice(0, 2) : fiche.pitfalls).map((p) => (
                     <li key={p}>{p}</li>
@@ -146,8 +147,8 @@ export function ConceptPage() {
 
               {advanced && extras && (
                 <section className="deep">
-                  <div className="eyebrow">Niveau avancé</div>
-                  <h2>Pour aller au fond</h2>
+                  <div className="eyebrow">{tr('Niveau avancé', 'Advanced level')}</div>
+                  <h2>{tr('Pour aller au fond', 'Going deeper')}</h2>
                   <ul>
                     {extras.avance.deeper.map((d) => (
                       <li key={d}>{d}</li>
@@ -158,9 +159,9 @@ export function ConceptPage() {
 
               <section className="card">
                 <div className="card-head">
-                  <h2>Questions d'entretien · niveau {level.toLowerCase()}</h2>
+                  <h2>{tr("Questions d'entretien · niveau", 'Interview questions ·')} {levelName(level).toLowerCase()}</h2>
                   <Link to={`/entretien?concept=${slug}`} className="btn">
-                    M'entraîner sur ce concept
+                    {tr("M'entraîner sur ce concept", 'Practice this concept')}
                   </Link>
                 </div>
                 {questions.map((q, i) => (
@@ -178,13 +179,13 @@ export function ConceptPage() {
           ) : (
             <>
               <section className="tldr">
-                <div className="eyebrow">En une phrase</div>
+                <div className="eyebrow">{tr('En une phrase', 'In one sentence')}</div>
                 <p>{ref!.def}</p>
               </section>
               <section className="card">
                 <p className="muted small">
-                  La fiche détaillée (intuition, code, pièges, questions d'entretien) arrive bientôt. En attendant : le{' '}
-                  <Link to={`/chapitre/${mod.id}`}>résumé du chapitre</Link> et les ressources à droite.
+                  {tr("La fiche détaillée (intuition, code, pièges, questions d'entretien) arrive bientôt. En attendant : le", 'The detailed sheet (intuition, code, pitfalls, interview questions) is coming soon. Meanwhile: the')}{' '}
+                  <Link to={`/chapitre/${mod.id}`}>{tr('résumé du chapitre', 'chapter summary')}</Link> {tr('et les ressources à droite.', 'and the resources on the right.')}
                 </p>
               </section>
             </>
@@ -193,8 +194,8 @@ export function ConceptPage() {
 
         <aside className="stack aside">
           <section className="card">
-            <h2>Ressources</h2>
-            {resources.length === 0 && <p className="muted small">Aucune ressource pour l'instant.</p>}
+            <h2>{tr('Ressources', 'Resources')}</h2>
+            {resources.length === 0 && <p className="muted small">{tr("Aucune ressource pour l'instant.", 'No resources yet.')}</p>}
             {resources.map((r) => (
               <ResourceRow key={r.id} r={r} />
             ))}
@@ -202,21 +203,21 @@ export function ConceptPage() {
 
           {fiche && (
             <section className="card">
-              <h2>Liens dans la carte</h2>
-              <ConceptChips label="Prérequis" slugs={fiche.prerequisites} />
-              <ConceptChips label="Ensuite" slugs={fiche.next} accent />
+              <h2>{tr('Liens dans la carte', 'Links on the map')}</h2>
+              <ConceptChips label={tr('Prérequis', 'Prerequisites')} slugs={fiche.prerequisites} />
+              <ConceptChips label={tr('Ensuite', 'Next')} slugs={fiche.next} accent />
             </section>
           )}
 
           <section className="card">
             <label htmlFor="notes" className="h2-label">
-              Mes notes
+              {tr('Mes notes', 'My notes')}
             </label>
             <textarea
               id="notes"
               className="textarea"
               rows={6}
-              placeholder="Ce que je retiens avec mes mots…"
+              placeholder={tr('Ce que je retiens avec mes mots…', 'What I remember, in my own words…')}
               value={state.concepts[slug]?.notes ?? ''}
               onChange={(e) => setConceptNotes(slug, e.target.value)}
             />

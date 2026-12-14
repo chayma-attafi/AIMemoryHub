@@ -1,3 +1,6 @@
+import { LANG } from '../lib/lang';
+import { CHAPTERS_EN } from './chapters.en';
+
 /**
  * Le résumé visuel de chaque chapitre (un chapitre = un module de modules.ts).
  * x / y : position du chapitre dans la constellation (viewBox 1400 × 820).
@@ -18,7 +21,7 @@ export interface Chapter {
   interview: string[];
 }
 
-export const CHAPTERS: Chapter[] = [
+const CHAPTERS_FR: Chapter[] = [
   {
     id: 'fondations',
     short: 'Fondations',
@@ -234,6 +237,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
 ];
+
+export const CHAPTERS: Chapter[] = LANG === 'en' ? CHAPTERS_FR.map((c) => ({ ...c, ...CHAPTERS_EN[c.id] })) : CHAPTERS_FR;
 
 /** Les liens du parcours : « on a besoin de A pour comprendre B ». */
 export const CHAPTER_LINKS: [string, string][] = [

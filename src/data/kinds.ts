@@ -1,8 +1,11 @@
 import type { Concept, Kind, Level } from './types';
+import { LANG } from '../lib/lang';
+import { KINDS_EN_1, type KindsText } from './en/kinds1';
+import { KINDS_EN_2 } from './en/kinds2';
 
 type Kinds = NonNullable<Concept['kinds']>;
 
-const L: Record<'D' | 'I' | 'A', Level> = { D: 'Débutant', I: 'Intermédiaire', A: 'Avancé' };
+const L: Record<'D' | 'I' | 'A', Level> = { D: 'Beginner', I: 'Intermediate', A: 'Advanced' };
 
 /** Un type : niveau, icône, nom, une phrase, un exemple court facultatif. */
 const k = (lv: 'D' | 'I' | 'A', icon: string, name: string, what: string, example?: string): Kind => ({ level: L[lv], icon, name, what, ...(example ? { example } : {}) });
@@ -11,7 +14,7 @@ const k = (lv: 'D' | 'I' | 'A', icon: string, name: string, what: string, exampl
  * Les « types » de chaque concept, affichés en graphe (KindsMap), dans le popup et dans le quiz.
  * Une phrase par type : c’est fait pour être retenu, pas pour être lu.
  */
-export const KINDS: Record<string, Kinds> = {
+const KINDS_FR: Record<string, Kinds> = {
   // ───────────── 01 Fondations ─────────────
   'algebre-lineaire': {
     title: 'Les opérations à connaître',
@@ -539,6 +542,31 @@ export const KINDS: Record<string, Kinds> = {
     ],
   },
 };
+
+const EN: Record<string, KindsText> = { ...KINDS_EN_1, ...KINDS_EN_2 };
+
+/** Les types dans la langue choisie : le texte anglais remplace le français, élément par élément. */
+export const KINDS: Record<string, Kinds> =
+  LANG === 'fr'
+    ? KINDS_FR
+    : Object.fromEntries(
+        Object.entries(KINDS_FR).map(([slug, kd]) => {
+          const en = EN[slug];
+          if (!en) return [slug, kd];
+          return [
+            slug,
+            {
+              title: en[0],
+              items: kd.items.map((it, i) => {
+                const t = en[1][i];
+                if (!t) return it;
+                const { example: _ex, ...rest } = it;
+                return { ...rest, name: t[0], what: t[1], ...(t[2] ?? it.example ? { example: t[2] ?? it.example } : {}) };
+              }),
+            },
+          ];
+        }),
+      );
 
 /** Ajoute les types aux fiches qui n’en ont pas encore. */
 export const withKinds = (list: Concept[]): Concept[] => list.map((c) => (!c.kinds && KINDS[c.slug] ? { ...c, kinds: KINDS[c.slug] } : c));

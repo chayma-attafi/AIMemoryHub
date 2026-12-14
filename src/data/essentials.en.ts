@@ -1,0 +1,110 @@
+import type { Essential } from './essentials';
+
+type Text = Partial<Pick<Essential, 'gist' | 'title' | 'term' | 'plain' | 'formula' | 'meaning' | 'example' | 'trap'>>;
+
+/** English text of each essential, in the same order as the French list. */
+export const ESSENTIALS_EN: Record<string, { pipeline: string[]; items: Text[] }> = {
+  fondations: {
+    pipeline: ['Data', 'Model', 'Probabilities', 'Loss', 'Gradient', 'Update'],
+    items: [
+      {
+        gist: 'Two arrows pointing the same way = two similar things.',
+        title: 'Comparing two things',
+        term: 'dot product',
+        plain: 'For an AI, every word becomes an arrow. “Cat” and “dog” point in almost the same direction; “cat” and “car” do not. The dot product is the calculation that measures how much two arrows point the same way.',
+        meaning: 'Measures whether two vectors point in the same direction: it is embedding similarity and the heart of attention (Q·Kᵀ).',
+        example: 'a = (1, 2), b = (3, 1) → a·b = 1×3 + 2×1 = 5\ncos = 1 identical · 0 unrelated · −1 opposite',
+        trap: 'The dot product depends on vector length; cosine does not. Normalize before comparing.',
+      },
+      {
+        gist: 'Numbers go in, other numbers come out.',
+        title: 'A layer of neurons',
+        term: 'matrix product',
+        plain: 'A layer is a grid of knobs (the weights). It takes a list of numbers, for example the pixels of a photo, mixes them with its knobs, and outputs a new list. Learning means finding the right knob settings.',
+        meaning: 'A network layer turns a vector of size n into a vector of size m. The weights W are what gets learned.',
+        example: 'Input 784 pixels → 128 neurons:\nW is 128×784 = 100,352 weights (+ 128 biases)',
+        trap: 'Inner dimensions must match: (m×n)·(n×k). 80% of shape bugs come from this.',
+      },
+      {
+        gist: 'Most values sit close to the average.',
+        title: 'The average and the spread',
+        term: 'expectation and variance',
+        plain: 'Think of adult height: most people are around 1.70 m, very few are 1.40 m or 2 m. The average tells you where the center is; the spread (the variance) tells you how far values scatter around it.',
+        meaning: 'Expectation is the expected average value; variance measures the spread around it (standard deviation σ = √Var).',
+        example: 'Normal distribution: 68% of values within ±1σ,\n95% within ±2σ, 99.7% within ±3σ',
+        trap: 'Variance is in squared units; to talk in the original unit, use the standard deviation.',
+      },
+      {
+        gist: 'A positive test does not mean sick.',
+        title: 'Bayes’ theorem',
+        meaning: 'Update a belief (prior P(A)) with an observation B to get the posterior P(A|B).',
+        example: 'Disease: 1 person in 1,000. Test 99% reliable.\nPositive test → only ≈ 9% chance of being sick\n(1 true positive for ≈ 10 false positives)',
+        trap: 'Forgetting the base rate P(A): the classic mistake, and the reason accuracy misleads on rare classes.',
+      },
+      {
+        gist: 'Being confidently wrong costs a lot.',
+        title: 'Cross-entropy (log-loss)',
+        formula: 'L = −Σ yᵢ log pᵢ = −log p(correct class)',
+        meaning: 'The classification loss: it heavily punishes a low probability given to the right answer. Minimizing L = maximizing the likelihood.',
+        example: 'p(correct class) = 0.9 → L = 0.11\np(correct class) = 0.1 → L = 2.30   (≈ 22× more)',
+        trap: 'log(0) = −∞: always compute from the logits (stable log-softmax), never log(softmax(z)) by hand.',
+      },
+      {
+        gist: 'The gradient tells you which way is up.',
+        title: 'The slope',
+        term: 'gradient',
+        plain: 'Imagine you are blindfolded on a hill. With your feet, you feel which way goes up the most: that is the gradient. To go down, just walk the other way.',
+        meaning: 'The vector of partial derivatives: it points to the steepest increase of f. To go down, move along −∇f.',
+        example: 'f(x, y) = x² + 3y² at the point (1, 1)\n∇f = (2x, 6y) = (2, 6) → y is what raises f the most',
+        trap: 'The gradient is perpendicular to the level lines: it does not point to the minimum, only along the local slope.',
+      },
+      {
+        gist: 'Multiply the derivatives, link by link.',
+        title: 'Chain rule',
+        meaning: 'The derivative of a composition = the product of the local derivatives. That is exactly what backpropagation does, layer by layer.',
+        example: 'z = 3w, y = z², L = y + 1 at w = 1:\ndL/dw = 1 · 2z · 3 = 1 · 6 · 3 = 18',
+        trap: 'Multiplying many derivatives < 1 makes the gradient vanish (deep nets, RNNs); > 1, it explodes.',
+      },
+      {
+        gist: 'Get it wrong, fix it a little, repeat.',
+        title: 'Learning in small steps',
+        term: 'gradient descent',
+        plain: 'The model measures its error, then nudges its knobs a small step in the direction that reduces the error. It repeats this thousands of times. Step size matters: too small is very slow; too big jumps over the solution.',
+        meaning: 'Step back by η (the learning rate) along the slope, and repeat until the loss stops going down.',
+        example: 'η too small → thousands of steps\nη well chosen → converges (typical: 1e-3 with Adam)\nη too big → oscillates then diverges (loss = NaN)',
+        trap: 'Loss turning NaN or going back up: first reflex, lower the learning rate.',
+      },
+      {
+        gist: 'NumPy computes a whole array at once.',
+        title: 'Fast math with NumPy',
+        term: 'vectorization',
+        plain: 'Instead of handling numbers one by one in a loop, NumPy applies the operation to the whole array in one go, about 100 times faster. It is the basic tool of all AI code in Python.',
+        meaning: 'NumPy applies an operation to whole arrays without a Python loop, and “stretches” size-1 dimensions (broadcasting).',
+        example: 'Python loop over 1 million numbers ≈ 100 ms\nVectorized NumPy ≈ 1 ms (≈ 100× faster)',
+        trap: 'Broadcasting gives no warning: (3,) + (3, 1) silently becomes a 3×3 matrix. Check the shapes.',
+      },
+      {
+        gist: 'The gap between the truth and the model.',
+        title: 'Likelihood and KL divergence',
+        meaning: 'KL measures the gap between the true distribution P and the model’s Q. Minimizing cross-entropy = minimizing KL = maximizing likelihood.',
+        example: 'P = (0.5, 0.5)   Q = (0.9, 0.1)\nKL(P‖Q) = 0.5·ln(0.5/0.9) + 0.5·ln(0.5/0.1) ≈ 0.51 nat',
+        trap: 'KL is not symmetric: KL(P‖Q) ≠ KL(Q‖P). It is not a distance.',
+      },
+      {
+        gist: 'Steep one way, flat the other: zigzag.',
+        title: 'Hessian and conditioning',
+        formula: 'H = ∂²L/∂θ²     κ = λmax / λmin     stable if η < 2/λmax',
+        meaning: 'The Hessian describes curvature. If one direction is much steeper than another (large κ), η is capped by the steep one and descent zigzags in the flat one.',
+        example: 'f = x² + 100y² → λ = 2 and 200, κ = 100\nη < 0.01 forced by y → hundreds of steps for x',
+        trap: 'Why Adam, momentum, normalization and warmup help: they offset poor conditioning.',
+      },
+      {
+        gist: 'Keep the essence of a matrix.',
+        title: 'SVD and low rank',
+        meaning: 'Any matrix = rotation × stretch × rotation. Keeping the k largest singular values gives the best rank-k approximation (Eckart–Young).',
+        example: '4096×4096 matrix = 16.8M parameters\nRank 8: 2 × 4096 × 8 = 65,536 parameters (the idea behind LoRA)',
+        trap: 'PCA is the SVD of centered data: the principal axes are the columns of V.',
+      },
+    ],
+  },
+};

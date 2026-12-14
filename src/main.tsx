@@ -7,9 +7,8 @@ import { ExplorerPage } from './pages/ExplorerPage';
 import { ChapterPage } from './pages/ChapterPage';
 import { ConceptPage } from './pages/ConceptPage';
 import { LibraryPage } from './pages/LibraryPage';
-import { CertsPage } from './pages/CertsPage';
 import { CertPage } from './pages/CertPage';
-import { InterviewPage } from './pages/InterviewPage';
+import { RevisePage } from './pages/RevisePage';
 import { DataPage } from './pages/DataPage';
 import './styles.css';
 
@@ -23,9 +22,9 @@ createRoot(document.getElementById('root')!).render(
             <Route path="chapitre/:id" element={<ChapterPage />} />
             <Route path="concept/:slug" element={<ConceptPage />} />
             <Route path="bibliotheque" element={<LibraryPage />} />
-            <Route path="certifications" element={<CertsPage />} />
+            <Route path="certifications" element={<Navigate to="/entretien?vue=certifications" replace />} />
             <Route path="certifications/:id" element={<CertPage />} />
-            <Route path="entretien" element={<InterviewPage />} />
+            <Route path="entretien" element={<RevisePage />} />
             <Route path="donnees" element={<DataPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

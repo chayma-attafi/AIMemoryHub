@@ -6,6 +6,7 @@ import { LevelTag } from '../components/ui';
 import { fitsLevel } from '../lib/levels';
 import { ALL_CARDS, moduleLabel, type Card } from '../lib/selectors';
 import { isDue, nextInterval, RATINGS, todayStr } from '../lib/srs';
+import { tr } from '../lib/lang';
 
 const ANSWER_SECONDS = 120;
 
@@ -63,10 +64,10 @@ export function InterviewPage() {
     <div className="page narrow">
       <header className="page-header">
         <div>
-          <h1>Révisions & mode entretien</h1>
+          <h1>{tr('Révisions & mode entretien', 'Review & interview mode')}</h1>
           <p className="muted">
-            Réponds comme face à un recruteur, compare avec la réponse attendue, puis note-toi : la carte reviendra au bon moment.
-            · {dueCount} à réviser · {newCount} nouvelles · questions filtrées selon ton niveau dans chaque chapitre
+            {tr('Réponds comme face à un recruteur, compare avec la réponse attendue, puis note-toi : la carte reviendra au bon moment.', 'Answer as if facing a recruiter, compare with the expected answer, then rate yourself: the card will come back at the right time.')}
+            · {dueCount} {tr('à réviser', 'due')} · {newCount} {tr('nouvelles', 'new')} · {tr('questions filtrées selon ton niveau dans chaque chapitre', 'questions filtered by your level in each chapter')}
           </p>
         </div>
         {card && (
@@ -76,9 +77,9 @@ export function InterviewPage() {
         )}
       </header>
 
-      <div className="chips" role="group" aria-label="Filtrer par module">
+      <div className="chips" role="group" aria-label={tr('Filtrer par module', 'Filter by module')}>
         <button className={`chip-btn ${!moduleFilter && !conceptFilter ? 'on' : ''}`} aria-pressed={!moduleFilter && !conceptFilter} onClick={() => pickModule('')}>
-          Tous
+          {tr('Tous', 'All')}
         </button>
         {MODULES.filter((m) => ALL_CARDS.some((c) => c.module === m.id)).map((m) => (
           <button key={m.id} className={`chip-btn ${moduleFilter === m.id ? 'on' : ''}`} aria-pressed={moduleFilter === m.id} onClick={() => pickModule(m.id)}>
@@ -88,16 +89,16 @@ export function InterviewPage() {
       </div>
       {conceptFilter && (
         <p className="muted small">
-          Filtré sur un concept · <button className="link-btn" onClick={() => pickModule('')}>voir toutes les questions</button>
+          {tr('Filtré sur un concept', 'Filtered on one concept')} · <button className="link-btn" onClick={() => pickModule('')}>{tr('voir toutes les questions', 'see all questions')}</button>
         </p>
       )}
 
       {!card ? (
         <section className="card empty">
-          <h2>Session terminée</h2>
-          <p className="body">Tu as passé toutes les questions de cette sélection. Reviens demain pour les cartes planifiées.</p>
+          <h2>{tr('Session terminée', 'Session complete')}</h2>
+          <p className="body">{tr('Tu as passé toutes les questions de cette sélection. Reviens demain pour les cartes planifiées.', 'You went through every question in this selection. Come back tomorrow for scheduled cards.')}</p>
           <button className="btn btn-primary" onClick={() => reset(0)}>
-            Recommencer
+            {tr('Recommencer', 'Start over')}
           </button>
         </section>
       ) : (
@@ -106,25 +107,25 @@ export function InterviewPage() {
             <div className="row between wrap">
               <span className="eyebrow accent">
                 {moduleLabel(card.module)} · <Link to={`/concept/${card.concept}`}>{card.conceptTitle}</Link>
-                {isDue(state.cards[card.id]) ? ' · à réviser' : !state.cards[card.id] ? ' · nouvelle' : ''}
+                {isDue(state.cards[card.id]) ? tr(' · à réviser', ' · due') : !state.cards[card.id] ? tr(' · nouvelle', ' · new') : ''}
               </span>
-              <span className={`timer ${seconds === 0 ? 'timer-out' : ''}`} aria-label="Temps restant">
+              <span className={`timer ${seconds === 0 ? 'timer-out' : ''}`} aria-label={tr('Temps restant', 'Time left')}>
                 {mm}:{ss}
               </span>
             </div>
             <div><LevelTag level={card.level} /></div>
             <h2 className="question">{card.q}</h2>
             <label htmlFor="ans" className="small strong">
-              Ta réponse
+              {tr('Ta réponse', 'Your answer')}
             </label>
-            <textarea id="ans" className="textarea" rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Réponds à voix haute ou par écrit, en 1 à 2 minutes…" />
+            <textarea id="ans" className="textarea" rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={tr('Réponds à voix haute ou par écrit, en 1 à 2 minutes…', 'Answer out loud or in writing, in 1 to 2 minutes…')} />
             {!revealed && (
               <div className="row wrap">
                 <button className="btn btn-primary" onClick={() => setRevealed(true)}>
-                  Voir la réponse attendue
+                  {tr('Voir la réponse attendue', 'Show the expected answer')}
                 </button>
                 <button className="btn" onClick={() => reset(index + 1)}>
-                  Passer
+                  {tr('Passer', 'Skip')}
                 </button>
               </div>
             )}
@@ -132,10 +133,10 @@ export function InterviewPage() {
 
           {revealed && (
             <section className="card stack">
-              <h2>Réponse attendue</h2>
+              <h2>{tr('Réponse attendue', 'Expected answer')}</h2>
               <p className="body">{card.a}</p>
               <div>
-                <div className="small strong">Comment tu l'as vécue ? (planifie la prochaine révision)</div>
+                <div className="small strong">{tr("Comment tu l'as vécue ? (planifie la prochaine révision)", 'How did it go? (schedules the next review)')}</div>
                 <div className="row wrap rating">
                   {RATINGS.map(({ rating, label }) => {
                     const days = nextInterval(state.cards[card.id], rating);
@@ -148,14 +149,14 @@ export function InterviewPage() {
                           reset(index + 1);
                         }}
                       >
-                        {label} · {days === 1 ? 'demain' : `${days} j`}
+                        {label} · {days === 1 ? tr('demain', 'tomorrow') : `${days} ${tr('j', 'd')}`}
                       </button>
                     );
                   })}
                 </div>
               </div>
               <p className="muted small">
-                Bientôt : évaluation automatique de ta réponse par Claude (note, points couverts, points manquants).
+                {tr('Bientôt : évaluation automatique de ta réponse par Claude (note, points couverts, points manquants).', 'Coming soon: Claude grades your answer automatically (score, points covered, points missing).')}
               </p>
             </section>
           )}

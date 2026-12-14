@@ -1,6 +1,7 @@
 import type { Level } from '../data/types';
+import { tr } from './lang';
 
-export const LEVELS: Level[] = ['Débutant', 'Intermédiaire', 'Avancé'];
+export const LEVELS: Level[] = ['Beginner', 'Intermediate', 'Advanced'];
 
 export const levelRank = (l: Level) => LEVELS.indexOf(l);
 
@@ -8,9 +9,9 @@ export const levelRank = (l: Level) => LEVELS.indexOf(l);
 export const fitsLevel = (content: Level, user: Level) => levelRank(content) <= levelRank(user);
 
 export const LEVEL_INFO: Record<Level, { short: string; pitch: string }> = {
-  Débutant: { short: 'Je découvre', pitch: 'Explications simples, analogies, uniquement l’essentiel.' },
-  Intermédiaire: { short: 'Je connais les bases', pitch: 'Mécanismes, formules, code et pièges classiques.' },
-  Avancé: { short: 'Je maîtrise', pitch: 'Détails d’implémentation, compromis, questions pointues.' },
+  Beginner: { short: tr('Je découvre', 'New to it'), pitch: tr('Explications simples, analogies, uniquement l’essentiel.', 'Simple explanations, analogies, only the essentials.') },
+  Intermediate: { short: tr('Je connais les bases', 'I know the basics'), pitch: tr('Mécanismes, formules, code et pièges classiques.', 'Mechanisms, formulas, code and classic pitfalls.') },
+  Advanced: { short: tr('Je maîtrise', 'I master it'), pitch: tr('Détails d’implémentation, compromis, questions pointues.', 'Implementation details, trade-offs, sharp questions.') },
 };
 
 /**
@@ -18,54 +19,54 @@ export const LEVEL_INFO: Record<Level, { short: string; pitch: string }> = {
  */
 const CONCEPT_LEVEL: Record<string, Level> = {
   // ML
-  boosting: 'Intermédiaire',
-  pca: 'Intermédiaire',
-  'validation-croisee': 'Intermédiaire',
-  regularisation: 'Intermédiaire',
+  boosting: 'Intermediate',
+  pca: 'Intermediate',
+  'validation-croisee': 'Intermediate',
+  regularisation: 'Intermediate',
   // DL
-  backpropagation: 'Intermédiaire',
-  optimiseurs: 'Intermédiaire',
-  cnn: 'Intermédiaire',
-  rnn: 'Intermédiaire',
-  dropout: 'Intermédiaire',
-  normalisation: 'Avancé',
+  backpropagation: 'Intermediate',
+  optimiseurs: 'Intermediate',
+  cnn: 'Intermediate',
+  rnn: 'Intermediate',
+  dropout: 'Intermediate',
+  normalisation: 'Advanced',
   // Transformers
-  'self-attention': 'Intermédiaire',
-  'multi-head': 'Intermédiaire',
-  'encodeur-decodeur': 'Intermédiaire',
-  'positional-encoding': 'Avancé',
+  'self-attention': 'Intermediate',
+  'multi-head': 'Intermediate',
+  'encodeur-decodeur': 'Intermediate',
+  'positional-encoding': 'Advanced',
   // LLM
-  sft: 'Intermédiaire',
-  lora: 'Intermédiaire',
-  'eval-llm': 'Intermédiaire',
-  'scaling-laws': 'Avancé',
-  'rlhf-dpo': 'Avancé',
-  'kv-cache': 'Avancé',
-  quantization: 'Avancé',
+  sft: 'Intermediate',
+  lora: 'Intermediate',
+  'eval-llm': 'Intermediate',
+  'scaling-laws': 'Advanced',
+  'rlhf-dpo': 'Advanced',
+  'kv-cache': 'Advanced',
+  quantization: 'Advanced',
   // RAG
-  'recherche-semantique': 'Intermédiaire',
-  'vector-db': 'Intermédiaire',
-  'eval-rag': 'Intermédiaire',
-  'hybrid-search': 'Avancé',
-  reranking: 'Avancé',
+  'recherche-semantique': 'Intermediate',
+  'vector-db': 'Intermediate',
+  'eval-rag': 'Intermediate',
+  'hybrid-search': 'Advanced',
+  reranking: 'Advanced',
   // Agentic
-  'workflows-vs-agents': 'Intermédiaire',
-  planification: 'Intermédiaire',
-  memoire: 'Intermédiaire',
-  mcp: 'Intermédiaire',
-  'multi-agents': 'Avancé',
+  'workflows-vs-agents': 'Intermediate',
+  planification: 'Intermediate',
+  memoire: 'Intermediate',
+  mcp: 'Intermediate',
+  'multi-agents': 'Advanced',
   // Harness
-  'context-engineering': 'Intermédiaire',
-  'hooks-permissions': 'Intermédiaire',
-  subagents: 'Intermédiaire',
-  'skills-claude-md': 'Intermédiaire',
-  sandboxing: 'Avancé',
-  'eval-harness': 'Avancé',
+  'context-engineering': 'Intermediate',
+  'hooks-permissions': 'Intermediate',
+  subagents: 'Intermediate',
+  'skills-claude-md': 'Intermediate',
+  sandboxing: 'Advanced',
+  'eval-harness': 'Advanced',
   // MLOps
-  observabilite: 'Intermédiaire',
-  'couts-latence': 'Intermédiaire',
-  'prompt-injection': 'Intermédiaire',
-  'eval-production': 'Avancé',
+  observabilite: 'Intermediate',
+  'couts-latence': 'Intermediate',
+  'prompt-injection': 'Intermediate',
+  'eval-production': 'Advanced',
 };
 
-export const conceptLevel = (slug: string): Level => CONCEPT_LEVEL[slug] ?? 'Débutant';
+export const conceptLevel = (slug: string): Level => CONCEPT_LEVEL[slug] ?? 'Beginner';

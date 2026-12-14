@@ -1,4 +1,6 @@
 import type { Level } from './types';
+import { LANG } from '../lib/lang';
+import { ESSENTIALS_EN } from './essentials.en';
 
 /**
  * « L'essentiel » d'un chapitre : les formules et les faits à savoir par cœur,
@@ -32,7 +34,7 @@ export interface EssentialSheet {
   items: Essential[];
 }
 
-export const ESSENTIALS: Record<string, EssentialSheet> = {
+const ESSENTIALS_FR: Record<string, EssentialSheet> = {
   fondations: {
     pipeline: [
       { label: 'Donnée', formula: 'x ∈ ℝⁿ' },
@@ -54,7 +56,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'a = (1, 2), b = (3, 1) → a·b = 1×3 + 2×1 = 5\ncos = 1 identiques · 0 sans rapport · −1 opposés',
         trap: 'Le produit scalaire dépend de la longueur des vecteurs ; le cosinus non. On normalise avant de comparer.',
         slug: 'algebre-lineaire',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'layer',
@@ -67,7 +69,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'Entrée 784 pixels → 128 neurones :\nW est 128×784 = 100 352 poids (+ 128 biais)',
         trap: 'Les dimensions intérieures doivent être égales : (m×n)·(n×k). 80 % des bugs de shape viennent de là.',
         slug: 'algebre-lineaire',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'gauss',
@@ -80,7 +82,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'Loi normale : 68 % des valeurs à ±1σ,\n95 % à ±2σ, 99,7 % à ±3σ',
         trap: 'La variance s’exprime au carré de l’unité ; pour parler en unité d’origine, on prend l’écart-type.',
         slug: 'probabilites',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'bayes',
@@ -91,7 +93,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'Maladie : 1 personne sur 1 000. Test fiable à 99 %.\nTest positif → seulement ≈ 9 % de chances d’être malade\n(1 vrai positif pour ≈ 10 faux positifs)',
         trap: 'Oublier le taux de base P(A) : c’est l’erreur classique, et la raison pour laquelle l’accuracy trompe sur des classes rares.',
         slug: 'probabilites',
-        level: 'Intermédiaire',
+        level: 'Intermediate',
       },
       {
         viz: 'logloss',
@@ -102,7 +104,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'p(bonne classe) = 0,9 → L = 0,11\np(bonne classe) = 0,1 → L = 2,30   (≈ 22× plus)',
         trap: 'log(0) = −∞ : on calcule toujours à partir des logits (log-softmax stable), jamais log(softmax(z)) à la main.',
         slug: 'probabilites',
-        level: 'Intermédiaire',
+        level: 'Intermediate',
       },
       {
         viz: 'slope',
@@ -115,7 +117,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'f(x, y) = x² + 3y² au point (1, 1)\n∇f = (2x, 6y) = (2, 6) → c’est y qui fait le plus monter f',
         trap: 'Le gradient est perpendiculaire aux lignes de niveau : il ne pointe pas vers le minimum, seulement vers la pente locale.',
         slug: 'gradient',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'chain',
@@ -126,7 +128,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'z = 3w, y = z², L = y + 1 à w = 1 :\ndL/dw = 1 · 2z · 3 = 1 · 6 · 3 = 18',
         trap: 'Multiplier beaucoup de dérivées < 1 fait disparaître le gradient (réseaux profonds, RNN) ; > 1, il explose.',
         slug: 'gradient',
-        level: 'Intermédiaire',
+        level: 'Intermediate',
       },
       {
         viz: 'descent',
@@ -139,7 +141,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'η trop petit → des milliers de pas\nη bien choisi → converge (typique : 1e-3 avec Adam)\nη trop grand → oscille puis diverge (loss = NaN)',
         trap: 'Une loss qui devient NaN ou qui remonte : premier réflexe, baisser le learning rate.',
         slug: 'descente-gradient',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'fast',
@@ -152,7 +154,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'Boucle Python sur 1 million de nombres ≈ 100 ms\nNumPy vectorisé ≈ 1 ms (≈ 100× plus rapide)',
         trap: 'Le broadcasting ne prévient pas : (3,) + (3, 1) donne silencieusement une matrice 3×3. Vérifier les shapes.',
         slug: 'python-numpy',
-        level: 'Débutant',
+        level: 'Beginner',
       },
       {
         viz: 'kl',
@@ -163,7 +165,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'P = (0,5 ; 0,5)   Q = (0,9 ; 0,1)\nKL(P‖Q) = 0,5·ln(0,5/0,9) + 0,5·ln(0,5/0,1) ≈ 0,51 nat',
         trap: 'La KL n’est pas symétrique : KL(P‖Q) ≠ KL(Q‖P). Ce n’est pas une distance.',
         slug: 'probabilites',
-        level: 'Avancé',
+        level: 'Advanced',
       },
       {
         viz: 'hessian',
@@ -174,7 +176,7 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'f = x² + 100y² → λ = 2 et 200, κ = 100\nη < 0,01 imposé par y → des centaines de pas pour x',
         trap: 'Pourquoi Adam, le momentum, la normalisation et le warmup aident : ils compensent un mauvais conditionnement.',
         slug: 'descente-gradient',
-        level: 'Avancé',
+        level: 'Advanced',
       },
       {
         viz: 'svd',
@@ -185,8 +187,25 @@ export const ESSENTIALS: Record<string, EssentialSheet> = {
         example: 'Matrice 4096×4096 = 16,8 M paramètres\nRang 8 : 2 × 4096 × 8 = 65 536 paramètres (l’idée de LoRA)',
         trap: 'La PCA, c’est la SVD des données centrées : les axes principaux sont les colonnes de V.',
         slug: 'algebre-lineaire',
-        level: 'Avancé',
+        level: 'Advanced',
       },
     ],
   },
 };
+
+export const ESSENTIALS: Record<string, EssentialSheet> =
+  LANG === 'fr'
+    ? ESSENTIALS_FR
+    : Object.fromEntries(
+        Object.entries(ESSENTIALS_FR).map(([id, s]) => {
+          const en = ESSENTIALS_EN[id];
+          if (!en) return [id, s];
+          return [
+            id,
+            {
+              pipeline: s.pipeline.map((p, i) => ({ ...p, label: en.pipeline[i] ?? p.label })),
+              items: s.items.map((it, i) => ({ ...it, ...en.items[i] })),
+            },
+          ];
+        }),
+      );

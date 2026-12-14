@@ -20,9 +20,9 @@ export const ALL_CARDS: Card[] = CONCEPTS.flatMap((c) => {
   const base = { concept: c.slug, conceptTitle: c.title, module: c.module };
   const extras = CONCEPT_EXTRAS[c.slug];
   return [
-    ...(extras ? [{ ...extras.debutant.question, ...base, id: `${c.slug}#d`, level: 'Débutant' as Level }] : []),
-    ...c.questions.map((q, i) => ({ ...q, ...base, id: `${c.slug}#${i}`, level: q.level ?? ('Intermédiaire' as Level) })),
-    ...(extras ? [{ ...extras.avance.question, ...base, id: `${c.slug}#a`, level: 'Avancé' as Level }] : []),
+    ...(extras ? [{ ...extras.debutant.question, ...base, id: `${c.slug}#d`, level: 'Beginner' as Level }] : []),
+    ...c.questions.map((q, i) => ({ ...q, ...base, id: `${c.slug}#${i}`, level: q.level ?? ('Intermediate' as Level) })),
+    ...(extras ? [{ ...extras.avance.question, ...base, id: `${c.slug}#a`, level: 'Advanced' as Level }] : []),
   ];
 });
 

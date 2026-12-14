@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress } from '../lib/progress';
 import { KIND_LABEL, makeQuiz, type QuizQuestion, type QuizScope } from '../lib/quiz';
+import { tr } from '../lib/lang';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -68,26 +69,26 @@ export function SkillQuiz({ title, scope, onClose }: { title: string; scope: Qui
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="popup quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" tabIndex={-1} ref={ref}>
-        <button className="popup-close" onClick={onClose} aria-label="Fermer">
+        <button className="popup-close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
-        <div className="popup-eyebrow">🎯 Tester vos compétences</div>
+        <div className="popup-eyebrow">🎯 {tr('Tester vos compétences', 'Test your skills')}</div>
         <h2 id="quiz-title" className="quiz-title">
           {title}
         </h2>
 
-        {!questions.length && <p className="muted">Pas encore assez de contenu pour un quiz ici.</p>}
+        {!questions.length && <p className="muted">{tr('Pas encore assez de contenu pour un quiz ici.', 'Not enough content for a quiz here yet.')}</p>}
 
         {!done && q && (
           <div className="quiz-body">
             <div className="quiz-top">
-              <div className="quiz-dots" aria-label={`Question ${i + 1} sur ${questions.length}`}>
+              <div className="quiz-dots" aria-label={`Question ${i + 1} ${tr('sur', 'of')} ${questions.length}`}>
                 {questions.map((x, n) => (
                   <span key={x.id} className={n < answers.length ? (answers[n] ? 'd-ok' : 'd-revoir') : n === i ? 'd-now' : ''} />
                 ))}
               </div>
               <span className="quiz-streak" aria-live="polite">
-                {streak >= 2 && `🔥 ${streak} d'affilée`} <b>{score}</b> / {questions.length}
+                {streak >= 2 && `🔥 ${streak} ${tr("d'affilée", 'in a row')}`} <b>{score}</b> / {questions.length}
               </span>
             </div>
 
@@ -98,7 +99,7 @@ export function SkillQuiz({ title, scope, onClose }: { title: string; scope: Qui
               <p className={q.kind === 'entretien' ? '' : 'quiz-q-quote'}>{q.prompt}</p>
             </div>
 
-            <div className="mcq" role="group" aria-label="Choix">
+            <div className="mcq" role="group" aria-label={tr('Choix', 'Choices')}>
               {q.options.map((o, n) => {
                 const state = picked === null ? '' : n === q.correct ? ' right' : n === picked ? ' wrong' : ' dim';
                 return (
@@ -112,15 +113,15 @@ export function SkillQuiz({ title, scope, onClose }: { title: string; scope: Qui
 
             {picked !== null && (
               <div className={`mcq-feedback ${picked === q.correct ? 'ok' : 'ko'}`}>
-                <b>{picked === q.correct ? 'Bonne réponse !' : 'Pas tout à fait.'}</b>
+                <b>{picked === q.correct ? tr('Bonne réponse !', 'Correct!') : tr('Pas tout à fait.', 'Not quite.')}</b>
                 <p>{q.explain}</p>
                 <div className="row wrap">
                   <Link to={`/concept/${q.concept}`} className="small">
-                    Revoir la fiche « {q.conceptTitle} »
+                    {tr('Revoir la fiche', 'Review the sheet')} « {q.conceptTitle} »
                   </Link>
                   <span className="grow" />
                   <button className="btn btn-chapter" onClick={next} autoFocus>
-                    {i + 1 < questions.length ? 'Suivante →' : 'Voir mon score'}
+                    {i + 1 < questions.length ? tr('Suivante →', 'Next →') : tr('Voir mon score', 'See my score')}
                   </button>
                 </div>
               </div>
@@ -135,15 +136,15 @@ export function SkillQuiz({ title, scope, onClose }: { title: string; scope: Qui
                 <span>{pct}%</span>
               </div>
               <div className="grow">
-                <b>{pct >= 75 ? 'Excellent !' : pct >= 50 ? 'Pas mal, encore un effort.' : 'À retravailler.'}</b>
+                <b>{pct >= 75 ? tr('Excellent !', 'Excellent!') : pct >= 50 ? tr('Pas mal, encore un effort.', 'Not bad, keep going.') : tr('À retravailler.', 'Needs more work.')}</b>
                 <p>
-                  {score} bonne{score > 1 ? 's' : ''} réponse{score > 1 ? 's' : ''} sur {questions.length}.
+                  {tr(`${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${questions.length}.`, `${score} correct answer${score > 1 ? 's' : ''} out of ${questions.length}.`)}
                 </p>
               </div>
             </div>
             {toReview.length > 0 && (
               <div className="quiz-review">
-                <span className="small strong">À revoir :</span>
+                <span className="small strong">{tr('À revoir :', 'To review:')}</span>
                 {toReview.map(([slug, t]) => (
                   <Link key={slug} to={`/concept/${slug}`} className="chip">
                     {t}
@@ -157,17 +158,17 @@ export function SkillQuiz({ title, scope, onClose }: { title: string; scope: Qui
                     setMarked(true);
                   }}
                 >
-                  {marked ? '✓ Marqués « À revoir »' : 'Les marquer « À revoir »'}
+                  {marked ? tr('✓ Marqués « À revoir »', '✓ Marked “To review”') : tr('Les marquer « À revoir »', 'Mark them “To review”')}
                 </button>
               </div>
             )}
             <div className="row wrap quiz-actions">
               <span className="grow" />
               <button className="btn" onClick={restart}>
-                Nouveau quiz
+                {tr('Nouveau quiz', 'New quiz')}
               </button>
               <button className="btn btn-chapter" onClick={onClose}>
-                Terminer
+                {tr('Terminer', 'Finish')}
               </button>
             </div>
           </div>
